@@ -2237,6 +2237,210 @@ I &= \tfrac12 \int_0^{\pi/2} \sin x\, dx \cdot \int_0^1 (y^5 - y^3)\, dy\\
 \end{subbox}
 
 % ============================================================================
+% SECTION: MEHRDIMENSIONALES NEWTON-VERFAHREN
+% ============================================================================
+\section{Mehrdimensionales Newton-Verfahren}
+
+\subsection{Rückblick: Newton im Reellen}
+
+\begin{mainbox}{Tangentenverfahren (1D)}
+$$\boxed{x_{n+1} = x_n - \frac{f(x_n)}{f'(x_n)}}$$
+$$\text{bzw. } x_{n+1} = x_n - \big(f'(x_n)\big)^{-1} f(x_n)$$
+Tangente in $x_n$ statt Kurve; deren Nullstelle ist $x_{n+1}$
+(siehe auch Newton im Komplexen). Voraussetzung $f'(x_n) \neq 0$.\\
+\textbf{Konvergenz} (Papula, hinreichend), für alle $x$ im Intervall
+der Näherungen:
+$$\left| \frac{f(x)\, f''(x)}{[f'(x)]^2} \right| < 1$$
+Konvergiert es, verdoppelt sich die Anzahl gültiger Stellen pro Schritt
+(\textbf{quadratische} Konvergenz). Startwert schlecht bei flacher
+Tangente ($f' \approx 0$, nahe Extremum/Sattel).
+\end{mainbox}
+
+\begin{subbox}{Beispiel $f = 4x^5 - 7x^3 + x - 3$}
+$f' = 20x^4 - 21x^2 + 1$, $x_0 = 1.5$:\\
+$x_1 = 1.40455$, $x_2 = 1.38120$, $x_3 = 1.37991$,\\
+$x_4 = 1.3799076$ (einzige reelle Nullstelle).
+\end{subbox}
+
+\begin{mainbox}{Horner-Schema: $f(x_0)$ \& $f'(x_0)$}
+Koeffizienten nach \textbf{fallenden} Potenzen (fehlende Potenz $= 0$).
+Runter-addieren, Ergebnis $\cdot\, x_0$ in die nächste Spalte.
+\begin{itemize}
+    \item letzte Zahl $= f(x_0)$, übrige $=$ Koeffizienten des
+          reduzierten Polynoms $f_1$: $f = (x - x_0) f_1 + f(x_0)$
+    \item Horner nochmals auf $f_1$ $\Rightarrow$ letzte Zahl
+          $= f_1(x_0) = f'(x_0)$
+    \item $f(x_0) = 0$ $\Rightarrow$ Linearfaktor $(x - x_0)$ abgespalten
+\end{itemize}
+\end{mainbox}
+
+\begin{subbox}{Beispiel $f = x^3 - 2x^2 - 5x + 6$, $x_0 = 2$}
+\renewcommand*{\arraystretch}{1.1}
+\begin{tabular}{@{}r|rrrl@{}}
+    & $1$ & $-2$ & $-5$ & $6$ \\
+$2$ &     & $2$  & $0$  & $-10$ \\ \hline
+    & $1$ & $0$  & $-5$ & $\boxed{-4} = f(2)$ \\
+$2$ &     & $2$  & $4$  & \\ \hline
+    & $1$ & $2$  & \multicolumn{2}{l}{$\boxed{-1} = f'(2)$} \\
+\end{tabular}\\[2pt]
+Newton: $x_1 = 2 - \frac{-4}{-1} = -2$, exakt eine Nullstelle!\\
+Abspalten bei $x = 1$: $1, -1, -6 \mid 0$ $\Rightarrow$
+$f = (x - 1)(x^2 - x - 6)$, NS $1, -2, 3$.
+\end{subbox}
+
+\subsection{Nichtlineare Gleichungssysteme}
+
+\begin{mainbox}{Newton für $\vec f: \R^n \to \R^n$}
+System in die Form $\vec f(\vec x) = \vec 0$ bringen
+(alles auf eine Seite). Ableitung $f'$ wird zur
+\textbf{Jacobi-Matrix} (Funktionalmatrix):
+$$J(x, y) = \begin{pmatrix}
+\pdn{f_1}{x} & \pdn{f_1}{y} \\[3pt]
+\pdn{f_2}{x} & \pdn{f_2}{y} \end{pmatrix}$$
+Zeile $i$ = Gradient von $f_i$, Spalte $j$ = Ableitung nach $x_j$.
+$$\boxed{\vec x_{n+1} = \vec x_n - J(\vec x_n)^{-1}\, \vec f(\vec x_n)}$$
+$\vec x_n, \vec f \in \R^2$, $J \in \R^{2 \times 2}$.
+Praktisch \textbf{nicht invertieren}, sondern LGS lösen:
+$$J(\vec x_n)\, \Delta\vec x_n = -\vec f(\vec x_n), \quad
+\vec x_{n+1} = \vec x_n + \Delta\vec x_n$$
+$2 \times 2$: Cramer oder für $J = \begin{psmallmatrix} a & b \\ c & d \end{psmallmatrix}$:
+$$J^{-1} = \frac{1}{ad - bc}\begin{pmatrix} d & -b \\ -c & a \end{pmatrix}$$
+Abbruch: $|\Delta\vec x_n| < \varepsilon$ bzw.\ $|\vec f| < \varepsilon$;
+$\det J \approx 0$ $\Rightarrow$ Abbruch / neuer Startwert.
+\end{mainbox}
+
+\begin{subbox}{Schlüsselidee}
+Wie in 1D: $\vec f$ lokal durch seine \textbf{Linearisierung}
+(Tangentialebenen) ersetzen,
+$\vec f(\vec x) \approx \vec f(\vec x_n) + J(\vec x_n)(\vec x - \vec x_n)$,
+und deren Nullstelle nehmen. Konvergenz nur lokal: Startwert nahe der
+Lösung (Skizze der Kurven $f_1 = 0$, $f_2 = 0$).
+\end{subbox}
+
+\begin{subbox}{Beispiel $\cos x = y$, $xy = 5$}
+$$\vec f = \begin{pmatrix} \cos x - y \\ xy - 5 \end{pmatrix}, \quad
+J = \begin{pmatrix} -\sin x & -1 \\ y & x \end{pmatrix}$$
+$\vec x_0 = (6, 1)$: $\vec f(\vec x_0) = (-0.0398,\ 1)^T$,
+$$J(\vec x_0) = \begin{pmatrix} 0.2794 & -1 \\ 1 & 6 \end{pmatrix},
+\quad \det J = 2.6765$$
+$\Delta\vec x_0 = (-0.2843,\ -0.1193)$\\
+$\vec x_1 = (5.7157,\ 0.8807)$ \\
+$\to (5.762809,\ 0.867632)$ nach 5 Schritten.\\
+\textbf{Unendlich viele} Lösungen, da $x \cos x = 5$ (für $|x| \ge 5$
+immer wieder erfüllt), z.B.\ $(7.0682, 0.7074)$ oder
+$(-8.4842, -0.5893)$. Der Startwert bestimmt, welche.
+\end{subbox}
+
+\begin{subbox}{DIY: $x^4 + 2xy^3 = 1$, $x^3y^2 - y^2 = 1$}
+$J = \begin{pmatrix} 4x^3 + 2y^3 & 6xy^2 \\ 3x^2y^2 & 2x^3y - 2y
+\end{pmatrix}$\\[2pt]
+Startwert überlegen: $y^2(x^3 - 1) = 1$ $\Rightarrow$ $x > 1$
+$\Rightarrow$ $x^4 > 1$ $\Rightarrow$ $2xy^3 < 0$ $\Rightarrow$ $y < 0$.
+Eingesetzt streng monoton $\Rightarrow$ genau \textbf{eine} reelle Lösung:
+$$(x, y) \approx (1.306581,\ -0.901474)$$
+$\vec x_0 = (1, -1)$: 5 Schritte. $\vec x_0 = (1, 1)$: irrt erst herum
+(falscher Quadrant), braucht deutlich länger.
+\end{subbox}
+
+\subsection{Kritische Punkte mit Newton}
+
+\begin{mainbox}{Extrema: Newton auf $\nabla f = \vec 0$}
+$f: \R^2 \to \R$. Kritische Punkte lösen $\nabla f = \vec 0$, d.h.\
+Newton auf $\vec g = \nabla f: \R^2 \to \R^2$. Die Jacobi-Matrix des
+Gradienten ist die \textbf{Hesse-Matrix}:
+$$J_{\nabla f} = H = \begin{pmatrix} f_{xx} & f_{xy} \\
+f_{yx} & f_{yy} \end{pmatrix}$$
+$$\boxed{\vec x_{n+1} = \vec x_n - H(\vec x_n)^{-1}\, \nabla f(\vec x_n)}$$
+$H: \R^2 \to \R^{2 \times 2}$ symmetrisch ($f_{xy} = f_{yx}$). Newton konvergiert gegen \emph{jede}
+Art krit.\ Punkt (auch Sattel), unterscheidet sie nicht $\Rightarrow$ danach mit
+$\Delta = \det H$ klassifizieren (Kap.\ Partielle Ableitungen).
+\end{mainbox}
+
+\begin{subbox}{DIY: $f = x^4 + y^4 + 3x^2y - x + 12y - 14$}
+$$\nabla f = \begin{pmatrix} 4x^3 + 6xy - 1 \\ 4y^3 + 3x^2 + 12
+\end{pmatrix}$$
+$$H = \begin{pmatrix} 12x^2 + 6y & 6x \\ 6x & 12y^2 \end{pmatrix}$$
+\renewcommand*{\arraystretch}{1.2}\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}l|r|r|l@{}}
+Punkt & $\Delta$ & $f$ & Typ \\ \hline
+$(1.650, -1.715)$ & $692$ & $-34.17$ & Min. \\
+$(-1.537, -1.684)$ & $536$ & $-30.98$ & Min. \\
+$(-0.116, -1.444)$ & $-213$ & $-26.92$ & Sattel \\
+\end{tabular}\\[2pt]
+Minima: $f_{xx} > 0$ (22.4 bzw.\ 18.3), erstes global. Start z.B.\
+$(2, -2)$ $\to$ Min., $(0, -1)$ $\to$ Sattel (je ca.\ 5 Schritte).
+\end{subbox}
+
+\subsection{Numerische Ableitungen}
+
+\begin{mainbox}{Jacobi-/Hesse-Matrix numerisch}
+Symbolische Ableitung durch Differenzenquotient ersetzen
+(Spalte $j$ = Richtung $\vec e_j$):
+$$J_{:,j} \approx \frac{\vec f(\vec x + h\vec e_j) - \vec f(\vec x)}{h}$$
+Optimale Schrittweite ($\varepsilon_\text{Mach} = 2^{-52}
+\approx 2.2 \cdot 10^{-16}$ bei \texttt{double}):\\[2pt]
+\renewcommand*{\arraystretch}{1.3}
+\begin{tabular}{@{}l|l@{}}
+1.\ Ableitung & $h = \sqrt{\varepsilon_\text{Mach}} \approx 1.5 \cdot 10^{-8}$ \\
+2.\ Ableitung & $h = \sqrt[3]{\varepsilon_\text{Mach}} \approx 6 \cdot 10^{-6}$ \\
+\end{tabular}\\[2pt]
+$h$ zu gross: Abbruchfehler; $h$ zu klein: Auslöschung
+(Rundungsfehler $\sim \varepsilon_\text{Mach}/h$).
+Bei $|x| \gg 1$: $h$ mit $|x|$ skalieren.
+\end{mainbox}
+
+\begin{subbox}{Hesse-Matrix aus $f$ allein}
+\begin{align*}
+f_{xx} &\approx \tfrac{f(x + h, y) - 2f(x, y) + f(x - h, y)}{h^2}\\
+f_{xy} &\approx \tfrac{1}{h^2}\big[f(x + h, y + h) - f(x + h, y)\\
+       &\qquad - f(x, y + h) + f(x, y)\big]
+\end{align*}
+$f_{yy}$ analog. Gradient vorwärts mit $h = \sqrt{\varepsilon}$.\\
+Ungenaues $H$ bremst nur die Konvergenz; ungenaues $\nabla f$
+\textbf{verschiebt die Lösung} (DIY oben: nur ca.\ 8 Stellen genau).
+\end{subbox}
+
+\begin{subbox}{Denkprozess: Newton für ein System}
+\begin{enumerate}
+    \item Gleichungen als $\vec f(\vec x) = \vec 0$ schreiben
+          (Extrema: $\vec f = \nabla f$).
+    \item $J$ aufstellen (symbolisch oder numerisch); Extrema: $J = H$.
+    \item Startwert: Skizze / Überlegung zu Vorzeichen \& Bereich.
+    \item Iterieren: $J \Delta\vec x = -\vec f$ lösen,
+          $\vec x \leftarrow \vec x + \Delta\vec x$.
+    \item Stopp, wenn $|\Delta\vec x|$ klein; Probe $\vec f \approx \vec 0$.
+    \item Mehrere Startwerte $\Rightarrow$ weitere Lösungen; Extrema
+          mit $\Delta$ klassifizieren.
+\end{enumerate}
+\end{subbox}
+
+\begin{subbox}{Häufige Fehler \& Tipps}
+\begin{itemize}
+    \item Rechte Seite vergessen: $xy = 5$ wird $xy - 5 = 0$.
+    \item Jacobi: \textbf{Zeile} = Funktion, \textbf{Spalte} = Variable
+          (nicht transponieren).
+    \item Reihenfolge: $J^{-1}\vec f$ (Matrix $\cdot$ Vektor), nicht
+          $\vec f / J$.
+    \item Vorzeichen: $J \Delta\vec x = -\vec f$ (Minus!).
+    \item Newton liefert \emph{eine} Lösung pro Startwert: weitere
+          Lösungen suchen, bei Divergenz neuer Start.
+    \item Bei Extrema: Gradient und Hesse-Matrix, nicht $f$ und $\nabla f$.
+\end{itemize}
+\end{subbox}
+
+\begin{subbox}{Zusammenfassung}
+\begin{itemize}
+    \item 1D: $x_{n+1} = x_n - f/f'$; Horner liefert $f(x_0)$, $f'(x_0)$
+    \item $\R^n$: $\vec x_{n+1} = \vec x_n - J^{-1} \vec f$, als LGS lösen
+    \item Extrema: $\vec x_{n+1} = \vec x_n - H^{-1} \nabla f$, dann
+          $\Delta$-Test
+    \item numerisch: $h = \sqrt{\varepsilon_\text{M}}$ (1.\ Abl.),
+          $\sqrt[3]{\varepsilon_\text{M}}$ (2.\ Abl.)
+    \item Papula Bd.\ 1, IV.3.7; Formelsammlung I.4.5, III.4.5
+\end{itemize}
+\end{subbox}
+
+% ============================================================================
 % TIPS FOR AVOIDING OVERFULL BOXES
 % ============================================================================
 %

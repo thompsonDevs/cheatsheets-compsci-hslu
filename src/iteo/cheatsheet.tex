@@ -4878,6 +4878,329 @@ Deployments bei \textbf{niedriger Fehlerrate}.
 \end{subbox}
 
 % ============================================================================
+% SECTION: HW VIRTUALISIERUNG
+% ============================================================================
+\section{HW Virtualisierung}
+
+\subsection{Virtualisierungsarten \& Nutzen}
+
+\begin{mainbox}{Server-Virtualisierungsarten}
+\begin{itemize}
+    \item \textbf{HW-Partitionierung:} nur noch High-End (IBM z/p, Sparc),
+          teuer. LPARs $\approx$ separate Mainframes.
+    \item \textbf{HW-Virtualisierung (Hypervisor):} diese Vorlesung, mit
+          \textbf{Binary Translation}, \textbf{Paravirtualisierung},
+          \textbf{Full Virtualization} (HW-Assist).
+    \item \textbf{OS-Virtualisierung:} jung, populär, ``leichtgewichtig''
+          (Container).
+\end{itemize}
+\end{mainbox}
+
+\begin{mainbox}{Vorteile der Virtualisierung}
+\begin{itemize}
+    \item \textbf{Workload Isolation:} Apps in getrennten VMs auf einer HW
+    \item \textbf{Workload Consolidation:} mehrere Server (OS1/HW1,
+          OS2/HW2) auf eine HW
+    \item \textbf{Workload Migration:} VM von HW1 auf HW2 verschieben
+    \item \textbf{Workload Embedding:} gleiche Workloads zusammenfassen und
+          bei Bedarf hochfahren (Skalierung)
+\end{itemize}
+Ganze VMs skalieren aber schlecht (vgl.\ Container, Serverless).
+\end{mainbox}
+
+\begin{mainbox}{Herausforderungen für den VMM}
+VMM = Virtual Machine Monitor = \textbf{Hypervisor}.
+\begin{itemize}
+    \item OS \& Apps wissen nicht, dass sie in einer VM laufen und
+          Ressourcen mit anderen VMs teilen.
+    \item VMM muss den SW-Stack jedes Gasts gegenüber anderen Gästen
+          \textbf{isolieren}.
+    \item VMM muss ein \textbf{virtuelles Plattform-Interface} zu den
+          Gast-SW-Stacks präsentieren.
+\end{itemize}
+\textbf{Problem:} jedes OS ist so gebaut, dass \emph{nur es} die
+Betriebsmittel regelt, und lässt sich oft nicht ändern (Windows).\\
+\textbf{Lösung:} Hypervisor verwaltet die Betriebsmittel, OS wird
+isoliert und bleibt unverändert (ausser bei Paravirtualisierung).
+\end{mainbox}
+
+\begin{subbox}{Geschichte}
+\textbf{1959} Strachey: Konzept optimale Ausnutzung der Rechenzeit $\cdot$
+\textbf{1964} IBM \& MIT: erste VM (Mainframe) $\cdot$ \textbf{1999}
+VMware virtualisiert x86 (Binary Translation) $\cdot$ \textbf{ab 2006}
+CPUs mit HW-Unterstützung.
+\end{subbox}
+
+\subsection{Begriffe}
+
+\begin{mainbox}{Emulation, Simulation, Virtualisierung}
+\begin{itemize}
+    \item \textbf{Emulation} (lat.\ \emph{emulare}, nachahmen): ein System
+          bildet ein anderes in Teilaspekten nach; gleiche Daten,
+          vergleichbare Programme, möglichst gleiche Ergebnisse.
+    \item \textbf{Simulation:} imitiert die Operationen eines realen
+          Prozesses/Systems \textbf{über die Zeit} anhand eines
+          \textbf{Modells} (Modell = System, Simulation = Ablauf).
+    \item \textbf{Virtualisierung:} Erstellen einer \emph{virtuellen}
+          (nicht tatsächlichen) Version von HW-Plattform, OS, Speicher
+          oder Netzwerk. Virtuell = existiert nicht in der scheinbaren
+          Form, gleicht ihr aber in Wesen/Wirkung. Wurzeln: Mainframes
+          der 1960er.
+\end{itemize}
+\end{mainbox}
+
+\subsection{Formale Definition (Popek \& Goldberg)}
+
+\begin{mainbox}{3 Anforderungen an einen VMM}
+\begin{enumerate}
+    \item \textbf{Gleichheit} (Äquivalenz): jedes Programm verhält sich in
+          der VM genau wie direkt auf der originalen Maschine.
+    \item \textbf{Effektivität} (Effizienz): wann immer möglich direkt auf
+          der physischen CPU ausführen, ohne VMM; \textbf{harmlose}
+          (nicht privilegierte) Instruktionen laufen nativ.
+    \item \textbf{Ressourcenkontrolle:} VMM kontrolliert Memory \& I/O
+          vollständig; kein Programm kann Systemressourcen beeinflussen,
+          bei jedem Versuch wird der Allocator aufgerufen.
+\end{enumerate}
+VM = vom VMM erzeugte Umgebung, identisch zur Originalmaschine, aber nur
+mit Teilen der Ressourcen; schlimmstenfalls geringe
+Geschwindigkeitseinbusse.
+\end{mainbox}
+
+\begin{mainbox}{Control Program des VMM}
+\begin{enumerate}
+    \item \textbf{Dispatcher:} Einstiegspunkt, wohin die HW
+          \textbf{trapt}
+    \item \textbf{Allocator:} entscheidet, wer welche Systemressourcen
+          bekommt (1 oder $n$ VMs)
+    \item \textbf{Interpreter:} eine Routine pro privilegierter
+          Instruktion, für alle Instruktionen, die trappen
+\end{enumerate}
+\end{mainbox}
+
+\begin{mainbox}{Instruktionsklassifikation}
+Mind.\ 2 Modi: \textbf{Supervisor} (uneingeschränkt) und \textbf{User}
+(eingeschränkt).
+\begin{itemize}
+    \item \textbf{Privilegiert:} Trap im User-Modus, kein Trap im
+          Supervisor-Modus
+    \item \textbf{Sensitiv} (kritisch):
+          \begin{itemize}
+              \item \emph{kontrollkritisch}: ändern die Konfiguration von
+                    Systemressourcen
+              \item \emph{verhaltenskritisch}: Verhalten/Resultat hängt von
+                    der Konfiguration ab (Relocation Register, Modus)
+          \end{itemize}
+    \item \textbf{Harmlos:} alle nicht sensitiven $\to$ nativ ausführen
+\end{itemize}
+\end{mainbox}
+
+\begin{mainbox}{Theorem: wann ist eine CPU virtualisierbar?}
+Ein effektiver VMM ist baubar, wenn die \textbf{sensitiven} (v.a.\
+kontrollkritischen) Instruktionen eine \textbf{Untermenge der
+privilegierten} sind:
+$$\boxed{\text{sensitiv} \subseteq \text{privilegiert}}$$
+d.h.\ jede kritische Instruktion erzeugt im unprivilegierten Modus eine
+Exception (\textbf{Trap}) und wird vom VMM emuliert; alle anderen laufen
+nativ.
+\end{mainbox}
+
+\subsection{x86-Virtualisierung}
+
+\begin{mainbox}{x86-Problem: Stealth Instructions}
+Mainframe: \emph{jede} privilegierte Instruktion trapt $\to$ VMM
+emuliert.\\
+x86: \textbf{17} sensitive Instruktionen trappen \textbf{nicht}, z.B.\
+\texttt{POPF} (Interrupts an/aus): im Ring 1 ignoriert die CPU sie
+einfach.\\
+$\Rightarrow$ x86 ist nach Popek \& Goldberg \textbf{nicht}
+virtualisierbar.\\
+Abhilfe: VMware-Patent US 6704925 B1 (1.\,12.\,1998): \textbf{Dynamic
+Binary Translator} mit Translation Cache.
+\end{mainbox}
+
+\begin{mainbox}{Sicherheitsringe (x86)}
+CPU prüft, ob eine Instruktion das nötige Privileg hat:
+\textbf{CPL} (Current Privilege Level), \textbf{2 Bit = 4 Ringe}.
+\begin{itemize}
+    \item \textbf{Ring 0:} Kernel (most privileged), braucht HW-Zugriff
+    \item Ring 1/2: Device Drivers (meist ungenutzt)
+    \item \textbf{Ring 3:} Applikationen (least privileged)
+\end{itemize}
+\textbf{Direct Execution:} Ring 3 läuft direkt auf der CPU. Der
+Hypervisor müsste \textbf{unter Ring 0} liegen -- dort will aber das
+Gast-OS laufen $\Rightarrow$ Gast-OS verschieben (BT), Kernel ändern
+(Para) oder neuer CPU-Modus (HW-Assist).
+\end{mainbox}
+
+\begin{mainbox}{Hypervisor-Typen}
+\begin{itemize}
+    \item \textbf{Typ 1} (bare metal): direkt auf der HW.\\
+          VMware ESXi, Xen, Hyper-V
+    \item \textbf{Typ 2} (hosted): auf einem Host-OS, neben anderen
+          Programmen.\\
+          VMware Workstation, VirtualBox, KVM (laut Folien)
+\end{itemize}
+\end{mainbox}
+
+\subsection{Drei Techniken}
+
+\begin{mainbox}{Full Virtualization mit Binary Translation}
+\textbf{Ringe:} Apps Ring 3, \textbf{Gast-OS Ring 1}, \textbf{VMM Ring 0}.
+\begin{itemize}
+    \item Kombination aus Direct Execution und Binary Translation (BT)
+    \item User-Level-Code läuft \textbf{direkt}
+    \item kritischer Kernel-Code wird \textbf{übersetzt} (nur beim ersten
+          Mal) und im \textbf{Cache} abgelegt
+    \item \textbf{keine HW-Unterstützung} nötig
+    \item Gast-OS voll abstrahiert, \textbf{unverändert}, merkt nichts
+\end{itemize}
+\textbf{Overhead:} nativer System Call 242 Zyklen, BT (32-Bit-Gast in
+Ring 1) 2308 Zyklen ($\approx 9.5\times$).
+\end{mainbox}
+
+\begin{mainbox}{Paravirtualisierung (SW-Assist)}
+(griech.\ \emph{para} = neben) Gast-OS \textbf{kommuniziert} mit dem
+Hypervisor.
+\textbf{Ringe:} paravirtualisiertes Gast-OS Ring 0, Virtualization Layer
+darunter.
+\begin{itemize}
+    \item \textbf{Kernel modifiziert:} nicht virtualisierbare
+          Instruktionen $\to$ \textbf{Hypercalls} an den Hypervisor
+    \item Hypervisor stellt Hypercall-Interfaces bereit
+    \item wie BT (kritisch $\to$ harmlos), aber im \textbf{Source Code}:
+          keine Laufzeit-Übersetzung $\Rightarrow$ \textbf{schneller},
+          flexibler
+    \item \textbf{nur mit modifiziertem Gast-OS} möglich
+\end{itemize}
+\textbf{Xen:} I/O-Devices der VM sind nur Pointer (Front-End-Treiber) auf
+native Treiber in der privilegierten \textbf{Domain 0}; keine Emulation,
+aber spezielle Treiber nötig (Kompatibilität, Abhängigkeit).
+\end{mainbox}
+
+\begin{mainbox}{HW-unterstützte Virtualisierung (HW-Assist)}
+Neuer CPU-Modus (Intel VT-x, AMD-V; CPUs seit 2006):
+\begin{itemize}
+    \item \textbf{Root Mode:} VMM, \emph{unterhalb} von Ring 0
+    \item \textbf{Non-root Mode} Ring 0: Gast-OS (unverändert),
+          Ring 3: User Apps
+\end{itemize}
+Privilegierte \& sensitive Calls \textbf{trappen automatisch} zum
+Hypervisor, ohne BT. Gast-Status in \textbf{Virtual Machine Control
+Structures} (VMCS) gespeichert.
+\end{mainbox}
+
+\begin{subbox}{Vergleich der Techniken}
+\renewcommand*{\arraystretch}{1.15}
+\setlength{\tabcolsep}{3pt}
+\begin{tabularx}{\linewidth}{@{}l|l|l|>{\raggedright\arraybackslash}X@{}}
+ & \textbf{Gast-OS} & \textbf{Ring} & \textbf{kritische Instr.} \\
+\hline
+BT & original & 1 & zur Laufzeit übersetzt \\
+Para & geändert & 0 & Hypercalls \\
+HW & original & 0 & Trap in HW (Root Mode) \\
+\end{tabularx}\\[2pt]
+Nur HW-Assist braucht spezielle CPUs (VT-x / AMD-V).
+\end{subbox}
+
+\subsection{Memory-Virtualisierung}
+
+\begin{mainbox}{Drei Adressebenen}
+\textbf{Ohne Hypervisor:} App sieht kontinuierlichen Adressraum; OS mappt
+virtuelle auf physische Page-Nummern.\\
+\textbf{Mit Hypervisor:} zusätzliche Ebene, Gast-OS hat \textbf{keinen
+direkten Zugriff} mehr auf das Memory:
+\begin{center}
+Guest Virtual $\to$ Guest Physical $\to$ Machine
+\end{center}
+VMM pflegt die Abbildung Guest Physical $\to$ Machine; \textbf{Shadow Page
+Tables} (SW) bzw.\ \textbf{Intel EPT / AMD RVI} (HW) übersetzen direkt
+Guest Virtual $\to$ Machine.
+\end{mainbox}
+
+\begin{mainbox}{Memory sparen \& zurückgewinnen}
+\begin{itemize}
+    \item \textbf{Page Sharing:} identische Pages (homogene Gäste, gleiches
+          OS) nur einmal halten; Hash über Inhalt, bei Treffer Inhalt
+          vergleichen, \textbf{Copy-on-Write} beim Schreiben
+          (VMware: TPS)
+    \item \textbf{Page Patching:} \emph{fast} gleiche Pages als Referenz +
+          Differenz (Patch) speichern
+    \item \textbf{Page Compression:} Pages, die bald nicht gebraucht
+          werden, komprimieren
+    \item \textbf{Ballooning:} Memory aus dem Gast \emph{zurückholen},
+          wenn der Host knapp ist
+\end{itemize}
+Weitere Stufe (VMware): \textbf{Hypervisor Swapping} auf die Host-Disk.
+\end{mainbox}
+
+\begin{mainbox}{Ballooning}
+Gast-OS kennt den Memory-Status anderer VMs und des Hypervisors nicht
+$\Rightarrow$ Hypervisor kann freies Gast-Memory nicht einfach nehmen.
+\begin{enumerate}
+    \item \textbf{Balloon-Treiber} im Gast (via VM Tools) pollt den
+          Hypervisor nach der Ballongrösse
+    \item Hypervisor braucht z.B.\ 2 Pages $\to$ Ballon ``aufblasen'':
+          Treiber lässt das Gast-OS 2 freie Pages \textbf{markieren}
+          (pinnen, nie ausgelagert)
+    \item Treiber meldet die Page-Nummern $\to$ Hypervisor nutzt die
+          entsprechenden Host-Pages gefahrlos anderweitig
+    \item Ballon verkleinern: Markierung aufheben, Gast nutzt die Pages
+          wieder
+\end{enumerate}
+Greift der Gast doch zu: normale Allokation neuer Host-Pages.
+\textbf{Vorteil:} das \emph{Gast-OS} entscheidet selbst, welche Pages es
+abgibt bzw.\ auslagert.
+\end{mainbox}
+
+\begin{subbox}{Overcommitment (VMware ESX)}
+Summe des Gast-Memorys $>$ Host-Memory, z.B.\ 3 VMs $\times$ 2\,GB auf
+4\,GB Host. Vorteile: höhere Auslastung, höhere Konsolidierungsrate.\\
+\textbf{Freie-Memory-Zustände} (Anteil freies Host-Memory):\\
+\textbf{high} 6\,\% (nur Page Sharing) $\to$ \textbf{soft} 4\,\%
+(Ballooning) $\to$ \textbf{hard} 2\,\% (+ Swapping \& Compression) $\to$
+\textbf{low} 1\,\% (zusätzlich VMs über Zielallokation blockieren).
+\end{subbox}
+
+\subsection{Lernkontrolle \& Zusammenfassung}
+
+\begin{subbox}{Lernkontrolle: Kurzantworten}
+\textbf{1.} Virtualisierbar: alle sensitiven Instr.\ privilegiert (trappen
+im User-Modus). \textbf{2./5./9.} Emulation, Virtualisierung, Simulation:
+siehe 17.2. \textbf{3.} Im DC: Server (Partitionierung, Hypervisor,
+Container), Storage, Netzwerk (VLAN, SDN), Desktop. \textbf{4.} Intel
+VT-x: Root Mode unter Ring 0, sensitive Instr.\ trappen in HW.
+\textbf{6.} Gäste ahnungslos, isolieren, virtuelles Plattform-Interface.
+\textbf{7.} Apps Ring 3, Kern Ring 0 (non-root), Hypervisor Root Mode.
+\textbf{8.} Isolation, Konsolidierung, Migration, Embedding.
+\end{subbox}
+
+\begin{subbox}{Häufige Fehler \& Tipps}
+\begin{itemize}
+    \item Popek \& Goldberg: \textbf{sensitiv $\subseteq$ privilegiert},
+          nicht umgekehrt.
+    \item x86: 17 sensitive Instr.\ trappen nicht (POPF).
+    \item BT: Gast-OS in \textbf{Ring 1}, unverändert. Para: Kernel
+          \textbf{geändert} (Hypercalls). HW-Assist: VMM im
+          \textbf{Root Mode}.
+    \item Ballooning gibt Memory frei, Page Sharing/Patching/Compression
+          sparen Memory.
+\end{itemize}
+\end{subbox}
+
+\begin{subbox}{Zusammenfassung}
+\begin{itemize}
+    \item Hypervisor: Isolation, Konsolidierung, Migration, Embedding
+    \item Popek \& Goldberg: Gleichheit, Effektivität,
+          Ressourcenkontrolle; sensitiv $\subseteq$ privilegiert
+    \item x86: 4 Ringe, Stealth Instructions $\to$ BT, Para oder
+          HW-Assist
+    \item Memory: Guest Virtual $\to$ Guest Physical $\to$ Machine;
+          Sharing, Patching, Compression, Ballooning
+\end{itemize}
+\end{subbox}
+
+% ============================================================================
 % TIPS FOR AVOIDING OVERFULL BOXES
 % ============================================================================
 %

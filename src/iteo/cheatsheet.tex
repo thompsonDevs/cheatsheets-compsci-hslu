@@ -5201,6 +5201,286 @@ VT-x: Root Mode unter Ring 0, sensitive Instr.\ trappen in HW.
 \end{subbox}
 
 % ============================================================================
+% SECTION: IT-OUTSOURCING
+% ============================================================================
+\section{IT-Outsourcing}
+
+\subsection{Definition \& Abgrenzung}
+
+\begin{mainbox}{Outsourcing vs.\ Offshoring}
+\textbf{Outsourcing} (\emph{outside resource using}): Beauftragung eines
+\textbf{Drittunternehmens} mit einer Aufgabe. IT-Outsourcing: externer
+Anbieter verwaltet und erbringt IT-Funktionen (SW-Entwicklung,
+Cybersecurity, Support). Auch ``\textbf{make or buy}''.\\
+\textbf{Offshoring} (\emph{off shore}, vor der Küste): Verlagerung eines
+Geschäftsprozesses \textbf{ins Ausland} (Tochter, Niederlassung).
+\begin{itemize}
+    \item \textbf{Kernunterschied = Kontrolle:} Offshoring bleibt unter
+          eigener Kontrolle, Outsourcing wird an einen Dritten
+          \textbf{delegiert}.
+    \item Outsourcing kann \textbf{onshore} (Inland) oder
+          \textbf{offshore} (Ausland) sein.
+    \item \textbf{Ziel Outsourcing:} Fokus auf Kernkompetenzen, Nicht-Kern
+          an Experten. Bsp.: US-Firma lässt Kundensupport von externer
+          Firma in Indien machen.
+    \item \textbf{Ziel Offshoring:} tiefere Lohnkosten, globaler
+          Talentpool, Nähe zu Märkten. Bsp.: US-Firma baut eigenes Werk
+          in Vietnam.
+\end{itemize}
+\end{mainbox}
+
+\begin{subbox}{Kennzahlen (Infografik 2026)}
+\textbf{Setup:} Outsourcing 2--4 Wochen, Offshoring 3--6 Monate.
+\textbf{Einsparung:} Outsourcing bis 70\,\% Lohnkosten im 1.\ Jahr
+(gut für schnelles Skalieren, Testing, neue Funktionen); Offshoring
+30--50\,\% über 3--5 Jahre (gut für Kernbetrieb, IP-sensitive Arbeit).
+76\,\% der Führungskräfte: IT-Funktionen sind ausgelagert. Am häufigsten
+outgesourct: Cybersecurity 81\,\%, App-Entwicklung 79\,\%,
+Next-gen Tech 78\,\%, IT-Infrastruktur 77\,\%; am wenigsten Helpdesk 68\,\%.
+\end{subbox}
+
+\begin{mainbox}{Treiber \& Gründe}
+\textbf{Treiber heute:} Kostendruck, kürzere Time to Market,
+Effizienz (Automatisierung), Standard- vs.\ Individual-SW,
+Cloud-Services.
+\begin{itemize}
+    \item \textbf{Traditionell (reaktiv):} Kosten senken/kontrollieren,
+          hohe Kapitalinvestitionen vermeiden, fehlende Ressourcen
+    \item \textbf{Modern (Geschäftsstrategie):} Fokus auf
+          Kernkompetenzen, Spitzentechnologie, Wertschöpfung,
+          Partnerschaften
+\end{itemize}
+\end{mainbox}
+
+\begin{mainbox}{Vorteile}
+\begin{itemize}
+    \item \textbf{Kosten:} tiefere Betriebskosten, \textbf{Fixkosten
+          $\to$ variable Kosten}
+    \item \textbf{Fachwissen:} Zugang zu Spezialisten, die intern fehlen
+    \item \textbf{Kerngeschäft:} interne Ressourcen für Innovation
+    \item \textbf{Skalierbarkeit/Flexibilität:} je nach Nachfrage
+    \item \textbf{Effizienz:} Anbieter muss effizient sein, um den
+          Vertrag zu behalten
+\end{itemize}
+\end{mainbox}
+
+\begin{mainbox}{Herausforderungen}
+\begin{itemize}
+    \item \textbf{Kommunikation:} Sprache, Kultur, Zeitzonen
+    \item \textbf{Qualitätskontrolle} ohne direkte Überwachung
+    \item \textbf{Datensicherheit \& IP-Risiken} (Datenschutz,
+          IP-Diebstahl)
+    \item \textbf{Versteckte Kosten:} Übergang, Lieferantenmgmt.,
+          Vertragsänderungen
+    \item \textbf{Kontrollverlust \& Vendor Lock-in}
+    \item \textbf{Integration} interner/externer Teams (Prozesse,
+          Tools, Kultur)
+    \item \textbf{Fachkräftemangel \& Fluktuation} beim Anbieter
+\end{itemize}
+\end{mainbox}
+
+\begin{subbox}{Beispiele}
+\textbf{Unilever $\to$ HP} (2007): RZ-Betrieb, Server/DB, App-Hosting;
+675\,Mio.\ USD, 7 Jahre. \textbf{Novartis $\to$ BT} (2007):
+ICT-Infrastruktur, 500\,Mio.\ USD, 7 Jahre. \textbf{CS $\to$ BT \&
+Swisscom} (2007): Telekommunikation, 5+2 Jahre, 60\,Mio.\ CHF Einsparung
+pro Jahr. \textbf{UBS Mobile Banking} (2026): komplette App extern, da
+interne Systeme und Freigabestufen bremsten; Agentur brachte
+Consumer-App-Design, Erfahrung mit Regulierung und schnelleres
+Feedback.
+\end{subbox}
+
+\subsection{Outsourcing-Modelle}
+
+\begin{mainbox}{Modelle}
+\begin{itemize}
+    \item \textbf{Projektbasiert:} einmalige Projekte, kurzfristiger
+          Bedarf
+    \item \textbf{Dedicated Team:} Team arbeitet \emph{ausschliesslich}
+          für die Projekte des Kunden
+    \item \textbf{Outstaff} (Personal Augmentation): zusätzliche Hilfe
+          ohne Vollzeitanstellung
+    \item \textbf{Managed Service:} Anbieter übernimmt die
+          \textbf{volle Verantwortung} für Infrastruktur, Apps und
+          Dienste, langfristig
+    \item \textbf{Cloud-basiert:} Anbieter betreibt Infrastruktur, SW und
+          Daten auf externen Servern, Zugriff via Internet
+    \item \textbf{Build-Operate-Transfer (BOT):} Partner baut und
+          betreibt ein Offshore-Zentrum, \textbf{übergibt} es dann
+          rechtlich und operativ dem Kunden
+    \item \textbf{Dedicated Development Center (DDC):} Team und
+          Infrastruktur bleiben \textbf{dauerhaft beim Anbieter}
+    \item \textbf{Hybrid:} Kombination, z.B.\ Onshore- + Offshore-Teams
+    \item \textbf{Multisourcing:} mehrere Anbieter für verschiedene
+          Dienste $\Rightarrow$ weniger Abhängigkeit
+\end{itemize}
+\end{mainbox}
+
+\begin{subbox}{Modell \& Partner wählen: Kriterien}
+Firmengrösse \& Geschichte, Branchenerfahrung, Arbeitsqualität,
+Datensicherheit \& Vertraulichkeit, Projektmanagement, Arbeitszeiten,
+Referenzen, Preis, Standort, Verfügbarkeit, Commitment, Zeitplan.
+Leitfrage: Worauf konzentriert sich das Unternehmen, was braucht es
+dafür?
+\end{subbox}
+
+\subsection{Strategie \& Umsetzung}
+
+\begin{mainbox}{Outsourcing-Strategie}
+Langfristiger Plan: welche IT-Funktionen bleiben \textbf{intern}, welche
+gehen an einen Anbieter. Vor Vertragsunterzeichnung die langfristigen
+Pläne kennen.
+\begin{enumerate}
+    \item \textbf{Vision} festlegen (Geschäftsleitung)
+    \item \textbf{Selbstbewertung} der Outsourcing-Kapazitäten, evtl.\
+          \textbf{SWOT} (siehe 2)
+    \item potenzielle \textbf{Bereiche} identifizieren
+    \item potenzielle \textbf{Modelle} identifizieren
+    \item \textbf{messbare Ziele} (z.B.\ IT-Betriebskosten $-20\,\%$)
+\end{enumerate}
+\end{mainbox}
+
+\begin{mainbox}{Make or Buy: Portfolio}
+\textbf{S} = strategische Bedeutung, \textbf{I} = Individualität der
+IT-Aufgabe.
+\renewcommand*{\arraystretch}{1.2}
+\setlength{\tabcolsep}{3pt}
+\begin{tabularx}{\linewidth}{@{}l|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X@{}}
+ & \textbf{S klein} & \textbf{S gross} \\
+\hline
+\textbf{I gross} & Misch: Outsourcing, falls am Markt erhältlich
+ & \textbf{Make}: Kernkompetenz aufbauen \\
+\hline
+\textbf{I klein} & \textbf{Buy}: Outsourcing & Misch: selbst, solange
+ Anbieter keinen grossen Kostenvorteil hat \\
+\end{tabularx}
+Bsp.: Coiffeursalon/Handwerksbetrieb $\to$ Buy; Bank, Versicherung,
+Börsenhandel $\to$ Make.
+\end{mainbox}
+
+\begin{mainbox}{3 Elemente der Umsetzung}
+Müssen aufeinander abgestimmt sein, sonst Konflikte.
+\begin{enumerate}
+    \item \textbf{Procurement Policies \& Procedures}
+          (Beschaffungsrichtlinien): Potenziale erkennen, OLAs/SLAs
+          gestalten, Risiken managen, Vertrag erstellen, Beschaffung
+          starten, Kommunikation
+    \item \textbf{Outsourcing Life Cycle:} Rahmen für die Umsetzung und
+          das Anbietermanagement
+    \item \textbf{Governance-Struktur:} operative, taktische und
+          strategische Entscheide, die den Wert steigern und das Risiko
+          senken
+\end{enumerate}
+\end{mainbox}
+
+\begin{mainbox}{Outsourcing Life Cycle (6 Schritte)}
+\begin{enumerate}
+    \item \textbf{Deciding to outsource:} Möglichkeiten bewerten,
+          Strategie entwickeln
+    \item \textbf{Selecting a supplier:} RFI \& RFP, Anbieter bewerten
+    \item \textbf{Contract procurement:} Vertrag vorbereiten,
+          verhandeln
+    \item \textbf{Implementation:} Service Transition planen \&
+          durchführen, Projektstart
+    \item \textbf{Monitoring \& controlling:} Beziehung und Verträge
+          managen
+    \item \textbf{End of contract} oder \textbf{neues Projekt}
+\end{enumerate}
+\end{mainbox}
+
+\begin{mainbox}{IT-Governance beim Outsourcing}
+\begin{itemize}
+    \item \textbf{Strategische Ausrichtung:} ausgelagerte Funktionen
+          passen zur Unternehmensstrategie
+    \item \textbf{Risikomanagement:} Kontrollen gegen Kontrollverlust,
+          Sicherheitslücken, Anbieterabhängigkeit
+    \item \textbf{Verantwortlichkeiten:} Rollen und Berichtswege für
+          Kunde und Anbieter
+    \item \textbf{Leistung \& Wert:} Ziele und erwarteter Nutzen
+          erreicht
+    \item \textbf{Vertragliche Grundlage:} Governance-Grundsätze im
+          \textbf{SLA-Vertrag} (Management, Reporting)
+    \item \textbf{Gemeinsame Prozesse} auf strategischer, taktischer
+          und operativer Ebene
+\end{itemize}
+\end{mainbox}
+
+\subsection{Risiken}
+
+\begin{mainbox}{Risiken nach Bereich}
+\begin{itemize}
+    \item \textbf{IT-Management:} einseitige Abhängigkeit, lange Bindung
+          (\textbf{4--7 Jahre}), räumliche Distanz; nach Jahren evtl.\
+          nicht mehr umkehrbar
+    \item \textbf{Kosten:} hohe Anbahnungskosten (Services festlegen,
+          Anbieter evaluieren), hohe einmalige \textbf{Switching Costs}
+          (komplexe Schnittstellen), \textbf{Vendor Lock-in}
+          (Preisdiktat), Kommunikations-/Koordinationskosten,
+          intransparente Preise, wenig Wettbewerb
+    \item \textbf{Technologie:} Know-how-Verlust (nicht rasch
+          wiederaufbaubar), Standardisierung schränkt App-Wahl ein,
+          veraltete Technik für ``billige'' Services
+    \item \textbf{Daten:} Datenverlust (Backup beim Provider
+          kontrollieren), Datenschutz, z.B.\ CH-Bankdaten nicht im
+          Ausland, HR-Daten im Ausland nur mit Zustimmung
+    \item \textbf{Personal:} Abgang von Schlüsselpersonen, Widerstand,
+          Restaufgaben demotivieren (nur noch Lieferanten-Mgmt.),
+          Kulturunterschiede
+    \item \textbf{Re-/Insourcing:} Rückkehr zur eigenen IT: teure
+          Ausstiegsszenarien, Know-how und RZ neu aufbauen
+\end{itemize}
+\end{mainbox}
+
+\begin{subbox}{SWOT für IT-Outsourcing}
+Bewertet die Machbarkeit einer Outsourcing-Strategie.
+\textbf{S:} Zugang zu Fachkräften, Kostenreduktion.
+\textbf{W:} Datensicherheitsrisiken, Kommunikationslücken.
+\textbf{O:} neue Märkte, neue Dienstleistungsangebote.
+\textbf{T:} verstärkter Wettbewerb, wirtschaftliche Abschwünge.
+\end{subbox}
+
+\begin{subbox}{Fallbeispiel Office Supply Inc.\ $\to$ TIS}
+\textbf{Probleme:} schlechte IT-Leistung bei hohen Kosten, Talente
+halten, lange Ausfallzeiten, IT ohne strategischen Wert, Budget v.a.\
+für Support statt Entwicklung, komplexe Infrastruktur.
+\textbf{Warum TIS:} Branchenexperten, standardisiert (bessere
+Servicelevels, tiefere Kosten), skaliert schnell mit flexiblen Kosten,
+mehr Sicherheit.
+\end{subbox}
+
+\subsection{Zusammenfassung}
+
+\begin{subbox}{Aufgabe iCompany (eigener Vorschlag)}
+\textbf{Management:} Fokus auf Kerngeschäft, Spezialwissen, schneller
+am Markt. \textbf{Kosten/Finanzen:} Fixkosten $\to$ variabel, weniger
+gebundenes Kapital. \textbf{Personal:} Fachkräftemangel überbrücken,
+flexibel skalieren. \textbf{Technologie \& Risiko:} aktuelle Technik,
+Risiko an den Anbieter delegieren.
+\end{subbox}
+
+\begin{subbox}{Häufige Fehler \& Tipps}
+\begin{itemize}
+    \item Offshoring $\neq$ Outsourcing: Offshoring = \emph{eigene}
+          Einheit im Ausland; Outsourcing kann auch im Inland sein.
+    \item \textbf{BOT} geht an den Kunden über, \textbf{DDC} bleibt
+          beim Anbieter.
+    \item Outsourcing ist eine Governance-Aufgabe: Verantwortung bleibt
+          beim Kunden, nur die Ausführung wird delegiert.
+\end{itemize}
+\end{subbox}
+
+\begin{subbox}{Zusammenfassung}
+\textbf{Motivation:} Kosten \& Flexibilität; Finanzen (weniger
+gebundenes Kapital, Risiko delegieren); Technik (Lastspitzen via
+\textbf{Teiloutsourcing}).
+\textbf{Risiken:} Abhängigkeit (Switching Costs), Sicherheit,
+Know-how-Verlust, Personalpolitik.
+\textbf{Auswahl} nach Risikotoleranz, Kernkompetenz vs.\
+Standardleistung, Kosten, Qualifikation, Kultur, Zeitzone: Standort
+mit max.\ Nutzen bei min.\ Risiko.
+\end{subbox}
+
+% ============================================================================
 % TIPS FOR AVOIDING OVERFULL BOXES
 % ============================================================================
 %

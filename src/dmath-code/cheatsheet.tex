@@ -2658,6 +2658,368 @@ $x < 105$, alle $\binom{5}{3} = 10$ Dreier-Kombinationen:
 \end{subbox}
 
 % ============================================================================
+% SECTION: ENDLICHE GRUPPEN
+% ============================================================================
+\section{Endliche Gruppen}
+
+\subsection{Gruppen}
+
+\begin{mainbox}{Definition 1: Gruppe}
+Eine Menge $G$ mit einer Operation $*$ heisst \textbf{Gruppe}, wenn
+\begin{itemize}
+    \item $*$ \textbf{assoziativ}: $a * (b * c) = (a * b) * c$
+          für alle $a, b, c \in G$
+    \item ein \textbf{neutrales Element} $n \in G$ existiert:
+          $n * a = a * n = a$ für alle $a \in G$
+    \item jedes $a \in G$ ein \textbf{inverses Element} $a' \in G$ hat:
+          $a * a' = a' * a = n$
+\end{itemize}
+$G$ hat endlich viele Elemente $\Rightarrow$ \textbf{endliche} Gruppe.
+Kommutativ wird \emph{nicht} verlangt.
+\end{mainbox}
+
+\begin{subbox}{Beispiele}
+\renewcommand*{\arraystretch}{1.15}
+\begin{tabular}{@{}l|l|l|l@{}}
+Gruppe & Op. & $n$ & $a'$ \\ \hline
+$\R$, $\Q$, $\Z$ & $+$ & $0$ & $-a$ \\
+$\R^*$, $\Q^*$ (ohne 0) & $\cdot$ & $1$ & $1/a$ \\
+$\Z_n = \{0, \ldots, n{-}1\}$ & $+$ & $0$ & $n - a$ \\
+$\Z_n^*$: $\mathrm{ggT}(a, n) = 1$ & $\cdot$ & $1$ & $a^{-1}$ \\
+\end{tabular}\\[2pt]
+Nur die letzten beiden sind \textbf{endlich} (mod $n$).
+z.B.\ $\Z_6^* = \{1, 5\}$, $\Z_8^* = \{1, 3, 5, 7\}$.\\
+\textbf{Keine} Gruppe: $\Z$ mit $\cdot$ (nur $\pm 1$ invertierbar);
+$a * b = a^b$ (nicht assoziativ: $(2*3)*2 = 8^2 = 64$, aber
+$2*(3*2) = 2^9 = 512$).
+\end{subbox}
+
+\begin{subbox}{Operationstafeln mod 8}
+\renewcommand*{\arraystretch}{1.0}
+\setlength{\tabcolsep}{2.2pt}
+\begin{tabular}{@{}c|cccccccc@{}}
+$+$ & 0 & 1 & 2 & 3 & 4 & 5 & 6 & 7 \\ \hline
+0 & 0 & 1 & 2 & 3 & 4 & 5 & 6 & 7 \\
+1 & 1 & 2 & 3 & 4 & 5 & 6 & 7 & 0 \\
+2 & 2 & 3 & 4 & 5 & 6 & 7 & 0 & 1 \\
+3 & 3 & 4 & 5 & 6 & 7 & 0 & 1 & 2 \\
+\end{tabular}\ \dots
+\hfill
+\begin{tabular}{@{}c|cccc@{}}
+$\cdot$ & 1 & 3 & 5 & 7 \\ \hline
+1 & 1 & 3 & 5 & 7 \\
+3 & 3 & 1 & 7 & 5 \\
+5 & 5 & 7 & 1 & 3 \\
+7 & 7 & 5 & 3 & 1 \\
+\end{tabular}\\[2pt]
+Inverses ablesen: wo in Zeile $a$ das neutrale Element steht.
+$3 + 5 = 0 \Rightarrow 3' = 5$;\ $5 \cdot 5 = 1 \Rightarrow 5' = 5$.
+\end{subbox}
+
+\begin{mainbox}{Operationstafel ergänzen}
+\begin{enumerate}
+    \item \textbf{Neutrales Element} finden: Zeile/Spalte, die die
+          Kopfzeile unverändert wiedergibt ($x * x = x$ $\Rightarrow$
+          $x$ ist neutral).
+    \item \textbf{Sudoku-Regel} (lateinisches Quadrat): jedes Element
+          genau \emph{einmal} pro Zeile und pro Spalte.
+    \item Bleiben Lücken offen: \textbf{Assoziativität} mit bekannten
+          Einträgen ausnutzen.
+\end{enumerate}
+\end{mainbox}
+
+\begin{subbox}{Aufgabe 1: Tafel von Lucky Luke}
+\renewcommand*{\arraystretch}{1.0}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}c|cccccc@{}}
+$*$ & $a$ & $b$ & $c$ & $x$ & $y$ & $z$ \\ \hline
+$a$ & $x$ & $z$ & $y$ & $a$ & $c$ & $b$ \\
+$b$ & $y$ & $x$ & $z$ & $b$ & $a$ & $c$ \\
+$c$ & $z$ & $y$ & $x$ & $c$ & $b$ & $a$ \\
+$x$ & $a$ & $b$ & $c$ & $x$ & $y$ & $z$ \\
+$y$ & $b$ & $c$ & $a$ & $y$ & $z$ & $x$ \\
+$z$ & $c$ & $a$ & $b$ & $z$ & $x$ & $y$ \\
+\end{tabular}\\[2pt]
+$xx = x$ $\Rightarrow$ $x$ neutral. Mit Assoziativität, z.B.:\\
+$ba = b(by) = (bb)y = xy = y$\\
+$ca = (za)a = z(aa) = zx = z$\\
+$cz = (bz)z = b(zz) = by = a$\\
+Rest per Sudoku-Regel. \textbf{Nicht kommutativ} ($ab = z \neq y = ba$).
+\end{subbox}
+
+\subsection{Zyklische Gruppen \& Generatoren}
+
+\begin{mainbox}{Definition 2: zyklisch}
+$G$ heisst \textbf{zyklisch}, wenn ein $g \in G$ alle Elemente erzeugt:
+$$G = \{n, g, g * g, g * g * g, \ldots, g^k, \ldots\}$$
+Solche $g$ heissen \textbf{Generatoren}.\\
+\textbf{Test:} $g, g^2, g^3, \ldots$ bilden, bis $n$ erscheint.
+Kommen dabei \emph{alle} $|G|$ Elemente vor $\Rightarrow$ Generator.
+Erscheint $n$ zu früh $\Rightarrow$ kein Generator.\\
+In $(\Z_n, +)$ heisst $g^k$: $k \cdot g \Mod n$.
+\end{mainbox}
+
+\begin{mainbox}{Satz 1: $\Z_p^*$ ist zyklisch}
+Für eine \textbf{Primzahl} $p$ ist $\Z_p^* = \{1, 2, \ldots, p - 1\}$
+eine zyklische Gruppe.\\
+Für jeden Generator $g$ existieren daher \textbf{alle} Logarithmen
+$$\log_g(a) = x \iff \underbrace{g * g * \cdots * g}_{x\text{-mal}} = a$$
+für alle $a \in G$ (allgemein in jeder zyklischen Gruppe).
+\end{mainbox}
+
+\begin{subbox}{Beispiele mod 8}
+$(\Z_8, +)$ \textbf{zyklisch}:\\
+$3 \to 6 \to 1 \to 4 \to 7 \to 2 \to 5 \to 0$ \checkmark\\
+$2 \to 4 \to 6 \to 0$ (zu früh) $\times$\\
+Generatoren $1, 3, 5, 7$ (die mit $\mathrm{ggT}(g, 8) = 1$).\\
+$(\Z_8^*, \cdot)$ \textbf{nicht} zyklisch: $3 \to 1$, $5 \to 1$,
+$7 \to 1$ (jedes $a^2 = 1$).
+\end{subbox}
+
+\begin{subbox}{Aufgabe 2: Generatoren}
+\textbf{$\Z_5^*$:} $2 \to 4 \to 3 \to 1$,\ $3 \to 4 \to 2 \to 1$
+$\Rightarrow$ $\mathbf{2, 3}$; $4 \to 1$ $\times$\\
+$\log_2$: $\log_2 2 = 1$, $\log_2 4 = 2$, $\log_2 3 = 3$, $\log_2 1 = 4\ (=0)$\\
+\textbf{$\Z_7^*$:}
+$3 \to 2 \to 6 \to 4 \to 5 \to 1$,\
+$5 \to 4 \to 6 \to 2 \to 3 \to 1$\\
+$2 \to 4 \to 1$,\ $4 \to 2 \to 1$,\ $6 \to 1$
+$\Rightarrow$ Generatoren $\mathbf{3, 5}$\\
+\textbf{$\Z_{17}^*$} (Computer):
+$2 \to 4 \to 8 \to 16 \to 15 \to 13 \to 9 \to 1$ $\times$\\
+Generatoren $\mathbf{3, 5, 6, 7, 10, 11, 12, 14}$\\
+\textbf{Lucky Luke:} $a, b, c \to x$ (Ordnung 2), $y \to z \to x$,
+$z \to y \to x$ (Ordnung 3) $\Rightarrow$ kein Element erzeugt alle 6
+$\Rightarrow$ \textbf{nicht zyklisch}.
+\end{subbox}
+
+\subsection{Kryptosysteme \& One-Time-Pad}
+
+\begin{mainbox}{Kryptosystem \& Kerckhoffs}
+\textbf{Öffentlich bekanntes} Verfahren: Klartext $\leftrightarrow$
+Chiffretext. Geheim ist \emph{nur der Schlüssel}
+(\textbf{Kerckhoffs'sches Prinzip}).\\[2pt]
+\textbf{Symmetrisch} (Definition 3): \emph{ein} Schlüssel $k$
+\begin{itemize}
+    \item $k \leftarrow \texttt{KeyGen()}$ \hfill (prob.\ Polynomzeit)
+    \item $C \leftarrow \texttt{Enc(k,P)}$ \hfill (prob.\ Polynomzeit)
+    \item $P \leftarrow \texttt{Dec(k,C)}$ \hfill (det.\ Polynomzeit)
+    \item \textbf{korrekt}: $\texttt{Dec(k,Enc(k,P))} = P$ für alle $P$
+\end{itemize}
+Standard: \textbf{AES} mit 128, 192 oder 256 Bit.
+\end{mainbox}
+
+\begin{mainbox}{Vernam-One-Time-Pad (OTP)}
+Klartexte $P \in \Z_2^n$ (Bitstrings der Länge $n$):
+\begin{itemize}
+    \item \texttt{KeyGen()}: $k \in \Z_2^n$ \textbf{zufällig uniform},
+          $P(k) = \frac{1}{2^n}$
+    \item $\texttt{Enc(k,P)} = P + k \Mod 2$ komponentenweise (XOR)
+    \item $\texttt{Dec(k,C)} = C + k \Mod 2$ komponentenweise
+\end{itemize}
+\textbf{Perfekt sicher}, aber unhandlich: Schlüssel so lang wie der
+Klartext, nur einmal verwendbar (Schlüsselaustauschproblem).
+Pseudozufallsgenerator: kürzerer Schlüssel, aber keine perfekte
+Sicherheit mehr.
+\end{mainbox}
+
+\begin{subbox}{Aufgabe 3: OTP}
+\textbf{a)} $P = 1011010111$, $k = 1101100110$:
+\begin{align*}
+C &= P + k \Mod 2 = 0110110001\\
+P &= C + k \Mod 2 = 1011010111
+\end{align*}
+\textbf{b) korrekt:} $\texttt{Dec(k,Enc(k,P))} = P + k + k$\\
+$= P + 2k \Mod 2 = P$.\\
+\textbf{c) perfekt sicher:} zu jedem $P$ und $C$ gibt es genau
+\emph{einen} Schlüssel $k = P + C$ $\Rightarrow$
+$P(C \mid P) = \frac{1}{2^n}$ für alle $P$. Totale W'keit:
+$P(C) = \sum_{P'} \frac{1}{2^n} P(P') = \frac{1}{2^n}$. Bayes:
+$$P(P \mid C) = \frac{P(C \mid P)\, P(P)}{P(C)} = P(P)$$
+$\Rightarrow$ Klartext und Chiffretext \textbf{unabhängig}.
+\end{subbox}
+
+\subsection{Public-Key \& RSA}
+
+\begin{mainbox}{Public-Key-Kryptosystem (Definition 4)}
+Schlüssel\textbf{paar} $(e, d) \leftarrow \texttt{KeyGen(k)}$
+($k$: Sicherheitsparameter)
+\begin{itemize}
+    \item $e$ \textbf{öffentlich}: Sender verschlüsselt
+          $C \leftarrow \texttt{Enc(e,P)}$
+    \item $d$ \textbf{privat}: nur Empfänger entschlüsselt
+          $P \leftarrow \texttt{Dec(d,C)}$
+    \item korrekt: $\texttt{Dec(d,Enc(e,P))} = P$
+\end{itemize}
+\textbf{\texttt{Enc} muss probabilistisch sein!} Sonst verschlüsselt
+ein Angreifer Kandidaten (``Ja''/``Nein'') selbst mit $e$ und vergleicht
+mit $C$.
+\end{mainbox}
+
+\begin{mainbox}{RSA (Rivest, Shamir, Adleman)}
+Klartexte $P \in \Z_n$. \textbf{KeyGen:}
+\begin{enumerate}
+    \item zwei grosse Primzahlen $p$, $q$ ($k$-Bit) zufällig wählen
+    \item \textbf{RSA-Modul} $n = p \cdot q$
+    \item $e$ mit $1 < e < (p-1)(q-1)$ und\\
+          $\mathrm{ggT}\big(e, (p-1)(q-1)\big) = 1$
+    \item $d = e^{-1}$ in der Arithmetik mod $(p-1)(q-1)$
+          (erw.\ Euklid)
+\end{enumerate}
+Öffentlich: $n$, $e$. \ Privat: $p$, $q$, $d$.
+\begin{align*}
+\texttt{Enc}'(e, P) &= \boxed{P^e \Mod n}\\
+\texttt{Dec}(d, C) &= \boxed{C^d \Mod n}
+\end{align*}
+$\texttt{Enc}'$ ist die \emph{deterministische} Variante (Potenzen mit
+Square-and-Multiply).
+\end{mainbox}
+
+\begin{subbox}{Aufgabe 4: RSA ist korrekt}
+$e d = 1 + s(p-1)(q-1)$ für ein $s$, also
+$$C^d = P^{ed} = \big(P^{(p-1)(q-1)}\big)^s \cdot P \Mod n$$
+Fermat (für $p, q \nmid P$), mit $k = (p-1)(q-1)$:
+\begin{align*}
+P^k \Mod p &= (P^{p-1})^{q-1} \Mod p = 1\\
+P^k \Mod q &= (P^{q-1})^{p-1} \Mod q = 1
+\end{align*}
+Chin.\ Restsatz $\Rightarrow$ $P^k \Mod n = 1$\\
+$\Rightarrow$ $C^d \Mod n = 1^s \cdot P = P$ \checkmark
+\end{subbox}
+
+\begin{subbox}{Aufgabe 5: $e = 3$, $n = 253$, $C = 110$}
+\textbf{1.} Faktorisieren: $253 = 11 \cdot 23$, $(p-1)(q-1) = 220$\\
+\textbf{2.} $d = 3^{-1} \Mod 220$: $220 = 73 \cdot 3 + 1$
+$\Rightarrow$ $t = -73$, $d = -73 + 220 = \mathbf{147}$
+(Probe $3 \cdot 147 = 441 = 2 \cdot 220 + 1$)\\
+\textbf{3.} $110^{147} \Mod 253$, QQQMQQQMQM:\\
+$110 \xrightarrow{Q} 209 \xrightarrow{Q} 165 \xrightarrow{Q} 154
+\xrightarrow{M} 242 \xrightarrow{Q} 121$\\
+$\xrightarrow{Q} 220 \xrightarrow{Q} 77 \xrightarrow{M} 121
+\xrightarrow{Q} 220 \xrightarrow{M} \mathbf{165} = P$\\
+Probe: $165^3 \Mod 253 = 110$ \checkmark\\
+Kleines $n$ $\Rightarrow$ faktorisierbar $\Rightarrow$ $d$ berechenbar:
+die Sicherheit beruht auf der Schwierigkeit der Faktorisierung.
+\end{subbox}
+
+\begin{mainbox}{RSA randomisieren: OAEP}
+(Bellare \& Rogaway.) Öffentlich: Expansion
+$G: \Z_2^t \to \Z_2^l$, Kompression $H: \Z_2^l \to \Z_2^t$.
+Klartext $P \in \Z_2^l$, Zufall $r \in \Z_2^t$ uniform:
+$$B = \underbrace{P + G(r)}_{L:\ l \text{ Bits}} \,\Big|\,
+\underbrace{r + H(P + G(r))}_{R:\ t \text{ Bits}}$$
+(alle $+$ komponentenweise mod 2).
+$B$ als Zahl mit $\texttt{Enc}'$ verschlüsseln; \texttt{Dec} liefert $B$.\\[2pt]
+\textbf{Aufgabe 6:} $P$ aus $B = L \,|\, R$ holen:
+\begin{enumerate}
+    \item $R + H(L) = r + 2H(L) \Mod 2 = \mathbf{r}$
+    \item $L + G(r) = P + 2G(r) \Mod 2 = \mathbf{P}$
+\end{enumerate}
+\end{mainbox}
+
+\begin{mainbox}{RSA-\texttt{Dec} beschleunigen (Restsatz + Fermat)}
+Statt $C^d \Mod n$ getrennt mod $p$ und mod $q$ rechnen:
+\begin{enumerate}
+    \item $C$ und $d$ reduzieren: $C \Mod p$, \ $d \Mod (p-1)$
+          (Fermat: $a^{p-1} \Mod p = 1$)
+    \item $x_p = (C \Mod p)^{d \Mod (p-1)} \Mod p$, \ $x_q$ analog
+    \item Chinesischer Restsatz: $x \Mod p = x_p$, $x \Mod q = x_q$
+\end{enumerate}
+Kleinere Zahlen \& Exponenten, parallel rechenbar.
+\end{mainbox}
+
+\begin{subbox}{Aufgabe 7: $C = 119$, $p = 11$, $q = 23$, $d = 147$}
+\textbf{mod 11:} $119 \Mod 11 = 9$, $147 = 14 \cdot 10 + 7$:
+$$9^{147} = 9^7 \cdot (9^{10})^{14} = 9^7 \Mod 11$$
+QMQM: $9 \to 4 \to 3 \to 9 \to \mathbf{4}$\\
+\textbf{mod 23:} $119 \Mod 23 = 4$, $147 = 6 \cdot 22 + 15$:
+$4^{15} \Mod 23$, QMQMQM:\\
+$4 \to 16 \to 18 \to 2 \to 8 \to 18 \to \mathbf{3}$\\
+\textbf{Restsatz:} $x \Mod 11 = 4$, $x \Mod 23 = 3$\\
+$23^{-1} \Mod 11 = 1^{-1} = 1$,\ $11^{-1} \Mod 23 = 21$
+\begin{align*}
+x &= 23 \cdot 1 \cdot 4 + 11 \cdot 21 \cdot 3 \Mod 253\\
+  &= 785 \Mod 253 = \mathbf{26}
+\end{align*}
+Probe: $26^3 \Mod 253 = 119$ \checkmark\ ($e = 3$)
+\end{subbox}
+
+\subsection{Schnorr-Protokoll}
+
+\begin{mainbox}{Zero-Knowledge Proof of Knowledge}
+\textbf{Prover} $P$ beweist dem \textbf{Verifier} $V$, dass er den
+\textbf{diskreten Logarithmus} $x$ kennt, ohne ihn zu verraten.\\
+\textbf{Setup} (Definition 5): zyklische Gruppe $G$ mit $p$ Elementen
+($p$ prim), Generator $g$; öffentlich $y = g^x \in G$.
+\begin{enumerate}
+    \item \textbf{Commitment:} $P$ wählt $r \in \Z_p$ uniform,
+          sendet $t = g^r$
+    \item \textbf{Challenge:} $V$ wählt $c \in \Z_p$ uniform, sendet $c$
+    \item \textbf{Response:} $P$ sendet $s = r + c \cdot x \Mod p$
+    \item \textbf{Verification:} $V$ akzeptiert, wenn
+          $$\boxed{g^s \overset{?}{=} t * y^c}$$
+\end{enumerate}
+\textbf{Sicherheit:} ohne $x$ kein gültiges $s$ ($r$ nicht
+rekonstruierbar).
+\textbf{Zero-Knowledge:} $V$ sieht nur Zufallszahlen, lernt nichts
+über $x$.\\
+Anwendungen: Schnorr-Signaturen (Bitcoin Taproot/MuSig), anonymes
+Login, digitale Ausweise (Idemix, AnonCreds: ``über 18'').
+\end{mainbox}
+
+\begin{subbox}{Aufgabe 8: Korrektheit}
+Kennt $P$ das $x$ mit $g^x = y$, findet $V$:
+$$g^s = g^{r + cx} = g^r * g^{cx} = g^r * (g^x)^c = t * y^c
+\ \checkmark$$
+Exponent darf mod $p$ reduziert werden, da $g^p = n$ ($|G| = p$).
+\end{subbox}
+
+\begin{subbox}{Mini-Beispiel (eigenes)}
+$G = \{2^k \Mod 23\}$ hat $p = 11$ Elemente ($2^{11} \Mod 23 = 1$),
+$g = 2$. Geheim $x = 7$: $y = 2^7 \Mod 23 = 13$.\\
+$r = 5$: $t = 2^5 \Mod 23 = 9$; \ $c = 3$;\\
+$s = 5 + 3 \cdot 7 \Mod 11 = 4$ (Exponenten mod $p = 11$!)\\
+Prüfen: $g^s = 2^4 = 16$, \ $t \cdot y^3 = 9 \cdot 12 = 108 \Mod 23 = 16$
+\checkmark
+\end{subbox}
+
+\subsection{Häufige Fehler \& Zusammenfassung}
+
+\begin{subbox}{Häufige Fehler \& Tipps}
+\begin{itemize}
+    \item $\Z_n^*$ enthält nur die $a$ mit $\mathrm{ggT}(a, n) = 1$,
+          nicht alle $1, \ldots, n-1$ (ausser $n$ prim).
+    \item Gruppe braucht \emph{alle drei} Axiome; Kommutativität ist
+          \textbf{keine} Voraussetzung.
+    \item Generator-Test: Folge bis zum neutralen Element, Anzahl
+          Elemente $= |G|$? In $(\Z_n, +)$ wird addiert, nicht potenziert.
+    \item RSA: $d = e^{-1}$ mod $(p-1)(q-1)$, \textbf{nicht} mod $n$;
+          aber $C^d$ wird mod $n$ gerechnet.
+    \item Beschleunigtes \texttt{Dec}: Exponent mod $(p-1)$ bzw.\
+          $(q-1)$ reduzieren, Basis mod $p$ bzw.\ $q$.
+    \item Schnorr: Exponenten ($s$) mod Gruppenordnung $p$, Gruppenoperation
+          im Modul der Gruppe (z.B.\ 23).
+    \item OTP: Schlüssel nie wiederverwenden
+          ($C_1 + C_2 = P_1 + P_2$).
+\end{itemize}
+\end{subbox}
+
+\begin{subbox}{Zusammenfassung}
+\begin{itemize}
+    \item Gruppe: assoziativ, neutrales Element, Inverse;
+          endlich: $(\Z_n, +)$, $(\Z_n^*, \cdot)$
+    \item zyklisch: ein Generator erzeugt alles; $\Z_p^*$ zyklisch
+          $\Rightarrow$ alle $\log_g$ existieren
+    \item Symmetrisch (OTP, AES) vs.\ Public-Key ($e$ öffentlich,
+          $d$ privat)
+    \item RSA: $n = pq$, $d = e^{-1}$ mod $(p-1)(q-1)$,
+          $C = P^e$, $P = C^d$ mod $n$; OAEP randomisiert
+    \item Schnorr: $t = g^r$, $c$, $s = r + cx$; prüfe
+          $g^s = t\,y^c$
+\end{itemize}
+\end{subbox}
+
+% ============================================================================
 % TIPS FOR AVOIDING OVERFULL BOXES
 % ============================================================================
 %

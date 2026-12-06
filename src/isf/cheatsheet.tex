@@ -3639,6 +3639,319 @@ Logging (\texttt{cheatsheetseries.owasp.org}).
 \end{subbox}
 
 % ============================================================================
+% SECTION: ZUGANGSKONTROLLE II
+% ============================================================================
+\section{Zugangskontrolle II}
+
+\begin{subbox}{Fallbeispiel: McKesson (Aug.\ 2026)}
+US-Gesundheitskonzern, laut eigener Angabe \textbf{ShinyHunters}:
+\begin{enumerate}
+    \item \textbf{Vishing:} Anruf als ``IT-Support'' $\to$ Phishing-Seite
+    \item Passwort an Angreifer, \textbf{sofort} beim echten Okta-Login
+          eingegeben
+    \item \textbf{MFA} am Telefon synchron: Push bestätigt / Code genannt
+    \item \textbf{SSO:} Okta-Konto öffnet Salesforce \& Snowflake
+    \item $\approx$ \textbf{1\,TB} Abfluss in 4 Tagen, dann Erpressung
+          ($\approx$ USD 55\,Mio.)
+\end{enumerate}
+\textbf{Was hätte geholfen?} Phishing-resistente MFA (Passkeys) per
+Richtlinie \textbf{erzwingen}; Zugriff nur aus bekannten Netzen (12.4);
+IdP als \textbf{Kronjuwel} schützen (12.1, 12.7); Logs zentral auswerten,
+Massen-Downloads erkennen (12.2, 12.5).
+\end{subbox}
+
+\subsection{Föderation \& Single Sign-On}
+
+\begin{mainbox}{Einer authentisiert, viele vertrauen}
+\begin{itemize}
+    \item \textbf{IdP} (Identity Provider): verwaltet Identitäten und
+          authentisiert Benutzer für andere Dienste
+    \item \textbf{SP} (Service Provider) bzw.\ \textbf{Relying Party}: die
+          Anwendung, die dem Urteil des IdP vertraut
+    \item \textbf{SSO}: \emph{einmal} beim IdP anmelden, \emph{mehrere}
+          Anwendungen nutzen
+    \item \textbf{Föderation}: Vertrauensbeziehung IdP $\leftrightarrow$
+          Anwendungen, auch über Organisationsgrenzen
+\end{itemize}
+\end{mainbox}
+
+\begin{mainbox}{Föderierte Anmeldung in 5 Schritten}
+\begin{enumerate}
+    \item \textbf{Aufruf:} Benutzer ruft die Anwendung auf
+    \item \textbf{Weiterleitung:} Anwendung leitet Browser zum IdP
+    \item \textbf{Anmeldung} beim IdP (Passwort + MFA oder Passkey)
+    \item \textbf{Bestätigung:} IdP stellt \textbf{signierte} Bestätigung
+          aus (Assertion / Token)
+    \item \textbf{Prüfung:} Anwendung prüft Signatur, meldet Benutzer an
+\end{enumerate}
+Die Anwendung sieht das \textbf{Passwort nie}, nur dass der IdP für den
+Benutzer bürgt.
+\end{mainbox}
+
+\begin{mainbox}{SAML, OpenID Connect, OAuth}
+\textbf{Anmeldung} (wer ist der Benutzer?):
+\begin{itemize}
+    \item \textbf{SAML 2.0} (OASIS, 2005): XML-basiert, verbreitet in
+          Unternehmen
+    \item \textbf{OpenID Connect} (OIDC Core 1.0): Identitätsschicht
+          \textbf{auf} OAuth 2.0, liefert signiertes \textbf{ID Token}
+\end{itemize}
+\textbf{Berechtigung} (was darf die App?):
+\begin{itemize}
+    \item \textbf{OAuth 2.0} (RFC 6749, 2012): regelt, was eine Anwendung
+          \emph{im Namen} des Benutzers darf -- \textbf{nicht}, wer der
+          Benutzer ist
+\end{itemize}
+\end{mainbox}
+
+\begin{subbox}{Merkhilfe: SSO ist ein Klumpenrisiko}
+SSO = bequem \emph{und} gefährlich: ein kompromittiertes IdP-Konto öffnet
+\textbf{alle} angebundenen Anwendungen (McKesson, vgl.\ Midnight Blizzard:
+OAuth-App). $\Rightarrow$ IdP gehört in \textbf{Tier 0} / Control Plane.
+\end{subbox}
+
+\subsection{Log Management \& SIEM}
+
+\begin{mainbox}{Was sind Logs?}
+Ein \textbf{Log} ist ein zeitlich geordneter, \textbf{unveränderlicher}
+Eintrag eines Ereignisses, das von einem System erzeugt wurde.\\[2pt]
+\textbf{Bestandteile:} Timestamp (UTC, s/ms) $\cdot$ Quelle (Host,
+Service, PID) $\cdot$ Severity (DEBUG, INFO, WARN, ERROR) $\cdot$
+Event-ID, Akteur, Aktion, Resultat.\\[2pt]
+\textbf{Beispiele:} Windows Security Eventlog (\textbf{4624} Logon,
+\textbf{4625} Failed Logon), Linux \texttt{/var/log/auth.log},
+Web-Server Access-Log, Cloud-Audit-Log (Entra Sign-in \& Audit Logs).
+\end{mainbox}
+
+\begin{mainbox}{Log Forwarding \& Syslog}
+\textbf{Problem:} Logs lokal auf jedem System: schwer durchsuchbar,
+vom Angreifer \textbf{manipulierbar}.\\
+\textbf{Lösung:} zentrales Forwarding zu geschütztem Log-Server:\\
+Endpoint/Server $\to$ Forwarder/Collector $\to$ zentraler Log-Server
+$\to$ SIEM / Long-term Storage\\[2pt]
+\textbf{Syslog} (RFC 5424): Standard, \textbf{UDP/514} oder TCP/514;
+Felder Facility, Severity, Hostname, App, MsgID, Message.\\
+Weitere: Windows Event Forwarding (WEF), Fluentd, Filebeat, NXLog,
+OpenTelemetry.
+\end{mainbox}
+
+\begin{mainbox}{SIEM (Security Information \& Event Mgmt.)}
+Plattform, die Logs aus vielen Quellen \textbf{sammelt},
+\textbf{normalisiert}, \textbf{korreliert} und bei verdächtigen Mustern
+\textbf{alarmiert}.
+\begin{enumerate}
+    \item \textbf{Collection \& Parsing:} heterogene Formate in einheitliches
+          Schema
+    \item \textbf{Correlation:} Regeln über mehrere Quellen (Login +
+          Privilege-Use + Datei-Zugriff)
+    \item \textbf{Detection \& Alerting:} signatur- \& verhaltensbasiert
+    \item \textbf{Retention \& Search:} Langzeit-Speicherung für Forensik
+          \& Compliance
+    \item \textbf{Dashboards \& Reporting:} für SOC-Analysten \& Auditoren
+\end{enumerate}
+Bsp.: Microsoft Sentinel, Splunk ES, IBM QRadar, Elastic Security.
+\end{mainbox}
+
+\begin{subbox}{Log Management \& IAAA}
+\textbf{Ohne Logs kein Auditing, ohne Auditing keine Accountability.}
+\begin{itemize}
+    \item \textbf{I}dentification: welche Identität hat sich angemeldet?
+          Voraussetzung für die Zuordnung jeder Aktion.
+    \item \textbf{A}uthentication: Brute-Force, Password-Spraying,
+          MFA-Fatigue nur in \textbf{zentralen} Logs erkennbar.
+    \item \textbf{A}uthorization: Privilege-Escalation, Rollenänderungen,
+          Policy Violations über Audit-Logs sichtbar.
+    \item \textbf{A}uditing: meist über Log Management + SIEM realisiert.
+\end{itemize}
+\end{subbox}
+
+\subsection{Privileged Identity \& Access Management}
+
+\begin{mainbox}{PIM vs.\ PAM}
+Schutz \textbf{privilegierter} Identitäten (Admin, root, DBA, \dots).
+\begin{itemize}
+    \item \textbf{PIM} (Privileged \textbf{Identity} Mgmt.): Lifecycle \&
+          Governance privilegierter \textbf{Konten/Rollen};
+          Just-in-Time-Aktivierung, Genehmigungs-Workflows, Access Reviews
+    \item \textbf{PAM} (Privileged \textbf{Access} Mgmt.): Zugriff auf
+          \textbf{Zielsysteme}; Credential Vaulting (Passwort-Tresor),
+          Session Brokering \& Recording, Credential Rotation, JIT Access
+\end{itemize}
+\textbf{Leitprinzipien:} Least Privilege $\cdot$ Just-in-Time $\cdot$
+Just-Enough-Admin $\cdot$ \textbf{Zero Standing Privilege}.
+\end{mainbox}
+
+\begin{subbox}{Beispiel: Microsoft Entra PIM}
+Cloud-natives PIM für Entra-, Azure- und M365-Rollen.
+\begin{itemize}
+    \item \textbf{Eligible:} berechtigt, aber \emph{nicht aktiv}, muss bei
+          Bedarf aktiviert werden
+    \item \textbf{Active:} in Verwendung, \textbf{zeitlich begrenzt}
+          (z.B.\ 1--8\,h)
+\end{itemize}
+Aktivierung: Begründung (Justification) + MFA; optional Approval,
+Ticket-Referenz. Audit-Log jeder Aktivierung (90 Tage in Entra, Export
+ins SIEM); periodische Access Reviews: ist Eligible noch nötig?
+\end{subbox}
+
+\begin{subbox}{Beispiel: CyberArk PAM}
+On-Prem/Hybrid-PAM für Server, DBs, Netzwerk-Geräte, Cloud.
+\begin{itemize}
+    \item \textbf{EPV} (Vault): verschlüsselte privilegierte Credentials
+    \item \textbf{PSM} (Privileged Session Manager): RDP/SSH-Proxy,
+          Recording \& Live-Monitoring
+    \item \textbf{CPM} (Central Policy Manager): automatische
+          Passwort-Rotation
+    \item \textbf{PTA} (Privileged Threat Analytics): Anomalien in
+          privilegierten Sessions
+\end{itemize}
+\textbf{Mehrwert ggü.\ Passwort-Manager:} Admin sieht das Passwort
+\textbf{nie}, jede Aktion auditiert, Sessions bei Verdacht beendbar.
+\end{subbox}
+
+\subsection{Conditional Access}
+
+\begin{mainbox}{Conditional Access: Wenn $\to$ Dann}
+Richtlinien-basierte Zugriffskontrolle, bei \textbf{jedem Login}
+dynamisch ausgewertet (ABAC, vgl.\ Autorisierung):
+$$\text{Signale} \to \text{CA-Policy} \to \text{Aktion}$$
+\textbf{Conditions (Wenn):} User/Gruppe (Admins, Gäste) $\cdot$
+Gerätezustand (managed, compliant, Hybrid-Joined) $\cdot$ Standort/IP
+$\cdot$ Risiko-Score (Identity Protection) $\cdot$ App $\cdot$ Uhrzeit\\
+\textbf{Controls (Dann):} Erlauben / Blockieren $\cdot$ MFA erzwingen
+$\cdot$ Compliant Device verlangen $\cdot$ Terms of Use $\cdot$
+Session-Limits\\[2pt]
+\emph{Bsp.:} Login ausserhalb CH $\to$ MFA. Ohne managed Device $\to$
+blockieren.\\
+\textbf{Best Practice:} mit \textbf{``Block all''-Baseline} starten,
+dann Ausnahmen definieren (Deny by Default). \textbf{Immer} den
+\textbf{Break-Glass-Account} ausnehmen (sonst Aussperrung)!
+\end{mainbox}
+
+\subsection{UEBA \& Identity Threat Detection}
+
+\begin{mainbox}{UEBA (User \& Entity Behavior Analytics)}
+Lernt das \textbf{normale} Verhalten von Usern und Systemen, alarmiert
+bei Abweichungen.
+\begin{enumerate}
+    \item \textbf{Baseline lernen:} wer loggt sich wann, von wo ein?
+          Welche/wie viele Files?
+    \item \textbf{Anomalien erkennen:} Abweichung vom Profil $\to$
+          \textbf{Risk-Score}
+    \item \textbf{Reagieren:} Alert / Block / zusätzliche
+          Authentifizierung
+\end{enumerate}
+\textbf{Indikatoren:} Impossible Travel $\cdot$ Login zu untypischer Zeit
+$\cdot$ Massen-Downloads $\cdot$ Privilege Escalation $\cdot$ ungewohnte
+Geräte.
+\end{mainbox}
+
+\begin{subbox}{Entra ID Protection vs.\ Defender for Identity}
+\textbf{Entra ID Protection} (Cloud-Identitäten): berechnet pro Login
+einen \textbf{Sign-In Risk} und pro User einen \textbf{User Risk}.
+Erkennt Leaked Credentials, anonyme IP, Password Spray, Token Theft.
+Risk dient als \textbf{Signal} für Conditional Access.\\[2pt]
+\textbf{Defender for Identity} (On-Prem AD): Sensor auf \textbf{Domain
+Controllern} analysiert AD-Traffic \& Events. Erkennt Pass-the-Hash,
+Pass-the-Ticket, Kerberoasting, Lateral Movement.\\[2pt]
+Beide speisen zusätzlich ins SIEM (Microsoft Sentinel) ein.
+\end{subbox}
+
+\subsection{Oft vergessene Identitäten}
+
+\begin{mainbox}{Service Accounts \& Maschinen-Identitäten}
+Nicht von Menschen genutzt: Dienste, Skripte, APIs, Container,
+Funktionen.\\
+\textbf{Risiken:} hartcodierte Passwörter, jahrelang nicht rotiert $\cdot$
+hohe Rechte (``funktioniert sonst nicht'') $\cdot$ kein klarer Owner
+$\cdot$ MFA meist unmöglich $\to$ reines Secret als ``Schlüssel zum
+Königreich''.\\
+\textbf{Best Practice:} Managed Identities (Cloud) $\cdot$ Secrets im
+Vault $\cdot$ klarer Owner $\cdot$ automatische Rotation $\cdot$ Least
+Privilege.
+\end{mainbox}
+
+\begin{mainbox}{Externe Identitäten (Gäste, Partner, B2B)}
+Berater, Lieferanten, Praktikanten: Zugriff, aber nicht Teil des
+Unternehmens.\\
+\textbf{Fallen:} Offboarding bei Projektende vergessen $\cdot$
+Gast-Konten ohne Ablaufdatum/Sponsor $\cdot$ MFA des Gast-Tenants nicht in
+unserer Hand $\cdot$ ``mal kurz Vollzugriff'' wird permanent.\\
+\textbf{Gegenmassnahmen:} Entitlement Management $\cdot$ Access Reviews
+$\cdot$ Ablaufdatum erzwingen $\cdot$ eigene CA-Policies für Gäste
+$\cdot$ \textbf{Sponsor} pro Gast.
+\end{mainbox}
+
+\begin{mainbox}{Verwaiste Konten}
+Existieren noch, ``gehören'' aber niemandem mehr.\\
+\textbf{Quellen:} Ausgetretene (disabled, nie gelöscht) $\cdot$ Test-,
+Schulungs-, ``Notfall''-Accounts $\cdot$ Konten abgeschalteter Systeme
+$\cdot$ Funktionspostfächer mit geteilten Passwörtern.\\
+\textbf{Hilft:} Access Reviews $\cdot$ ``Last sign-in''-Reports $\cdot$
+\textbf{Joiner-Mover-Leaver}-Prozess $\cdot$ definierter
+Account-Lifecycle.\\
+\textbf{Brisant:} niemand merkt einen Login -- das Konto fehlt nirgends.
+\end{mainbox}
+
+\subsection{Admin Tiering \& Enterprise Access Model}
+
+\begin{mainbox}{Admin Tiering (klassisch)}
+Privilegierte Konten und Geräte werden in \textbf{Schichten}
+getrennt, ein Login über Tier-Grenzen ist \textbf{verboten}:
+\renewcommand*{\arraystretch}{1.15}
+\setlength{\tabcolsep}{3pt}
+\begin{tabularx}{\linewidth}{@{}l|>{\raggedright\arraybackslash}X@{}}
+\textbf{Tier 0} & Kronjuwelen, Kontrolle der Identität: Domain
+  Controller, AD-Forest, PKI, Identity-Plattform \\
+\textbf{Tier 1} & Server \& Anwendungen: App-Server, DBs,
+  Business-Services \\
+\textbf{Tier 2} & Workstations \& Endpoints: User-Geräte, Helpdesk \\
+\end{tabularx}\\[2pt]
+\textbf{Goldene Regel:} Tier-0-Credentials \textbf{nie} auf
+Tier-2-Geräten. Wer Tier 2 kompromittiert, bekommt nicht automatisch
+Tier 0 $\Rightarrow$ eigene Admin-Workstation, eigenes Konto pro Tier.
+\end{mainbox}
+
+\begin{mainbox}{Enterprise Access Model (modern)}
+Microsofts Nachfolger des Tier-Modells, passt zu Cloud, SaaS, hybrid.
+\begin{itemize}
+    \item \textbf{Control Plane:} Identity (Entra ID, AD), Azure-Mgmt.\
+          -- das ``Tier 0''
+    \item \textbf{Management Plane:} Workload-Admins, App- \& Daten-Owner
+    \item \textbf{Data/Workload Plane:} die eigentlichen Anwendungen \&
+          Daten
+\end{itemize}
+\textbf{Bausteine:} PAW (Privileged Access Workstation) $\cdot$
+dedizierte Admin-Konten $\cdot$ PIM für JIT $\cdot$ CA mit
+Geräte-Compliance $\cdot$ getrennte Tenants/Subscriptions pro Plane.\\
+\textbf{Kernidee:} höher privilegierte Ebenen \textbf{niemals} von
+tieferen erreichbar machen.
+\end{mainbox}
+
+\subsection{Häufige Fehler \& Zusammenfassung}
+
+\begin{subbox}{Häufige Fehler \& Tipps}
+\begin{itemize}
+    \item \textbf{OAuth} = Berechtigung, nicht Anmeldung (dafür SAML/OIDC).
+    \item MFA allein reicht nicht: Push/Code per Vishing live abgreifbar
+          $\to$ phishing-resistente MFA \emph{erzwingen}.
+    \item \textbf{PIM} = Rollen (Eligible/Active), \textbf{PAM} =
+          Zugriff auf Systeme (Vault, Sessions).
+    \item CA: Break-Glass-Account ausnehmen.
+    \item Disabled $\neq$ gelöscht; Service-/Gast-Konten brauchen Owner
+          bzw.\ Sponsor.
+\end{itemize}
+\end{subbox}
+
+\begin{subbox}{Zusammenfassung}
+SSO: IdP bürgt per signierter Assertion $\cdot$ Logs zentral $\to$ SIEM
+$\cdot$ PIM/PAM: JIT, Zero Standing Privilege $\cdot$ CA: Signale $\to$
+Policy $\to$ Aktion $\cdot$ UEBA: Baseline $\to$ Risk-Score $\cdot$
+vergessene Identitäten reviewen $\cdot$ Tier 0 / Control Plane nie von
+unten erreichbar.
+\end{subbox}
+
+% ============================================================================
 % TIPS FOR AVOIDING OVERFULL BOXES
 % ============================================================================
 %

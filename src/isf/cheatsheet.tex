@@ -3952,6 +3952,420 @@ unten erreichbar.
 \end{subbox}
 
 % ============================================================================
+% SECTION: WEB-SECURITY I
+% ============================================================================
+\section{Web-Security I}
+
+\begin{subbox}{Fallbeispiel: EA-Hack (Juni 2021)}
+\textbf{Einsatz \$10, Beute 780\,GB}, ohne ein Passwort zu knacken:
+\begin{enumerate}
+    \item \textbf{Cookie gekauft:} Slack-Session-Cookie auf dem
+          Darknet-Markt \textbf{Genesis} (\$10), gestohlen per
+          \textbf{Infostealer} vom Privat-PC eines Mitarbeiters
+    \item \textbf{Slack-Zugang} als angemeldeter Mitarbeiter
+    \item \textbf{MFA-Token vom IT-Support} (``Handy auf Party
+          verloren''), ohne Rückruf/Verifikation
+    \item Zugangsdaten fürs Firmennetz: \textbf{nicht belegt}
+          (MFA-Token ist nur der 2.\ Faktor)
+    \item Firmennetz $\to$ \textbf{Build-Service}
+    \item Quellcode exfiltriert (FIFA 21, Frostbite-Engine, Tools)
+\end{enumerate}
+Verkaufsangebot (\$28\,Mio.) und Erpressung scheitern, EA zahlt nicht
+$\to$ Ende Juli 2021 Leak.\\
+\textbf{Schwachstellen:} (1) lange Session-Lebensdauer (Slack: Wochen
+bis Monate), (2) schwache Anomalie-Erkennung (``Impossible Travel'',
+``New Device''), (3) schlechtes Account-Recovery.
+\end{subbox}
+
+\subsection{Angriffe auf den Protokoll-Stack}
+
+\begin{mainbox}{Angriffe pro TCP/IP-Schicht}
+\renewcommand*{\arraystretch}{1.1}
+\setlength{\tabcolsep}{2pt}
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X@{}}
+\textbf{Application} & DNS-Cache-Poisoning, HTTP-Flooding,
+SQL-Injection, XSS \\
+\textbf{Transport} & SYN-Flooding, Session Hijacking \\
+\textbf{Internet} & IP-Spoofing, Smurf-Attack, DRDoS \\
+\textbf{Data Link} & MAC-Flooding, VLAN-Hopping, ARP-Spoofing \\
+\end{tabularx}\\[2pt]
+Angriffe auf \textbf{jeder} Schicht $\Rightarrow$ Schutz auf
+\textbf{mehreren} Schichten.
+\end{mainbox}
+
+\begin{mainbox}{ARP-Spoofing (Data Link)}
+Angreifer im \textbf{gleichen Netz} wie das Opfer:
+\begin{enumerate}
+    \item sendet gefälschte \textbf{ARP-Replies}: gibt sich als Router
+          \emph{und} Ziel aus
+    \item \textbf{ARP Cache Poisoning}: Geräte speichern die falschen
+          MAC-Adressen
+    \item \textbf{MitM}: Verkehr läuft über den Angreifer (mitlesen,
+          verändern)
+\end{enumerate}
+\textbf{Schutz:} Dynamic ARP Inspection (DAI), statische ARP-Einträge,
+Netzwerksegmentierung.
+\end{mainbox}
+
+\begin{mainbox}{DRDoS (Internet)}
+Distributed Reflection DoS: wie DDoS, aber \textbf{legitime Server als
+Verstärker}.
+\begin{enumerate}
+    \item Anfragen mit \textbf{gefälschter Absender-IP} (= Opfer-IP) an
+          viele öffentliche Server
+    \item \textbf{Amplification}: Antworten viel grösser als Anfragen
+    \item \textbf{Reflection}: alle Antworten gehen ans Opfer
+\end{enumerate}
+\textbf{Schutz:} BCP38 (Ingress Filtering), Rate-Limiting, Scrubbing-Center.\\
+IP-Fälschung auf dem Internet Layer; Verstärker meist UDP-Dienste
+(DNS, NTP, memcached).
+\end{mainbox}
+
+\begin{mainbox}{SYN-Flooding (Transport)}
+Normal: SYN $\to$ SYN-ACK $\to$ ACK; Server reserviert Ressourcen
+schon nach dem SYN.
+\begin{enumerate}
+    \item massenhaft SYNs mit gefälschten Absender-IPs
+    \item \textbf{Half-Open Connections}: Server wartet auf das ACK, das
+          nie kommt; Backlog füllt sich
+    \item Tabelle voll $\to$ legitime Verbindungen abgelehnt (DoS)
+\end{enumerate}
+\textbf{Schutz:} SYN Cookies (RFC 4987), Firewall-Rate-Limiting, IPS.
+\end{mainbox}
+
+\begin{mainbox}{DNS-Cache-Poisoning (Application)}
+Resolver cacht Antworten und akzeptiert eine, wenn die \textbf{16-Bit
+Transaktions-ID} passt.
+\begin{enumerate}
+    \item \textbf{Zufällige Subdomains} auflösen lassen
+          (\texttt{1q2w3e.example.com}): jeder Name = neuer Versuch
+    \item \textbf{Wettlauf}: gefälschte Antworten fluten, ID raten,
+          schneller als der echte Nameserver
+    \item \textbf{Cache vergiftet}: Angreifer wird Nameserver der ganzen
+          Domain
+\end{enumerate}
+\textbf{Schutz:} zufällige Quellports (bis 16 Bit zusätzlich, also
+bis $2^{32}$ statt $2^{16}$ Kombinationen), \textbf{DNSSEC} (signierte
+Antworten). Kaminsky, Patches Juli 2008.
+\end{mainbox}
+
+\subsection{OWASP Top 10 (2025)}
+
+\begin{mainbox}{OWASP}
+\textbf{Open Worldwide Application Security Project}: Non-Profit,
+Methoden, Tools, Ressourcen für Webanwendungssicherheit.
+\textbf{Top 10}: die 10 kritischsten Risiken für Webanwendungen, aus
+Praxisdaten; Branchenstandard für Audits, Schulungen, sichere
+Entwicklung.
+\end{mainbox}
+
+\begin{mainbox}{Die Top 10:2025}
+\renewcommand*{\arraystretch}{1.05}
+\setlength{\tabcolsep}{2pt}
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X@{}}
+A01 & \textbf{Broken Access Control} (inkl.\ SSRF) \\
+A02 & \textbf{Security Misconfiguration} \\
+A03 & \textbf{Software Supply Chain Failures} (neu) \\
+A04 & \textbf{Cryptographic Failures} \\
+A05 & \textbf{Injection} \\
+A06 & \textbf{Insecure Design} \\
+A07 & \textbf{Authentication Failures} \\
+A08 & \textbf{Software or Data Integrity Failures} \\
+A09 & \textbf{Security Logging and Alerting Failures} \\
+A10 & \textbf{Mishandling of Exceptional Conditions} (neu) \\
+\end{tabularx}\\[2pt]
+Neu 2025: A03, A10. A01 bleibt Platz 1; A02 steigt von 5 auf 2.
+\end{mainbox}
+
+\begin{subbox}{A01--A05: Schwachstellen $\to$ Gegenmassnahmen}
+\textbf{A01 Access Control:} horizontal (\texttt{/profile/677} $\to$
+\texttt{678}), vertikal (User auf \texttt{/admin}), SSRF (Server fragt
+interne Dienste an) $\to$ \textbf{Deny-by-Default}, zentrale,
+serverseitige Prüfung, Rate Limiting, Logging (vgl.\ Autorisierung).\\
+\textbf{A02 Misconfiguration} (2021: Platz 5, ca.\ 3\,\% der Apps):
+Default-Passwörter, Debug-Endpunkte, offene Buckets, fehlende Header,
+Patches $\to$ \textbf{Hardening}, IaC prüfen, Konfig-Scans.\\
+\textbf{A03 Supply Chain} (erweitert ``Vulnerable and Outdated
+Components''; höchste Exploit-/Impact-Scores): bösartige Pakete (npm,
+PyPI), alte Libs mit CVEs, manipulierte Pipelines, transitive
+Abhängigkeiten $\to$ \textbf{SBOM}, Dependency Scanning, signierte
+Artefakte, reproduzierbare Builds.\\
+\textbf{A04 Crypto} (2021: Platz 2): kein TLS, MD5/SHA-1/DES,
+hardcodierte Schlüssel, kein Data-at-Rest-Schutz $\to$
+Datenklassifikation, AES-256/RSA-2048+, KMS.\\
+\textbf{A05 Injection} (2021: Platz 3): SQL, XSS, Command, LDAP/ORM
+$\to$ \textbf{Prepared Statements}, Allowlist-Validierung,
+Output-Encoding.
+\end{subbox}
+
+\begin{subbox}{A06--A10: Schwachstellen $\to$ Gegenmassnahmen}
+\textbf{A06 Insecure Design} (2021: Platz 4): Fehler in Architektur/
+Logik, nicht Implementierung; kein Threat Modeling, keine
+Ressourcenlimits, Trust Boundaries fehlen $\to$ \textbf{SDL}, Threat
+Modeling (STRIDE, PASTA), Design-Reviews.\\
+\textbf{A07 AuthN} (Platz 7 unverändert): Credential Stuffing, Brute
+Force, schwache PW, kein MFA, Session-ID in URL, keine Invalidierung
+bei Logout, kein Lockout $\to$ \textbf{MFA}, Breached-Password-Listen,
+sichere Sessions, Rate Limiting.\\
+\textbf{A08 Integrity:} Auto-Update ohne Signatur, unsichere
+Deserialisierung, JWT ohne Signatur $\to$ \textbf{signierte} Updates,
+Typ-Allowlisting, CI/CD absichern.\\
+\textbf{A09 Logging:} Fehlversuche/Rechteänderungen nicht geloggt,
+kein Alarm, Logs nur lokal $\to$ zentral \& unverfälschbar,
+\textbf{SIEM} mit Alarmregeln.\\
+\textbf{A10 Exceptions:} Stack Traces/Schlüssel in Fehlermeldungen,
+\textbf{Fail-Open} $\to$ \textbf{Fail-Closed}, generische Meldungen
+(Details nur intern loggen), einheitliches Exception-Handling.
+\end{subbox}
+
+\subsection{Session Management}
+
+\begin{mainbox}{Sessions}
+\textbf{Warum?} HTTP ist \textbf{zustandslos}: jede Anfrage unabhängig.
+Sessions halten Zustand über mehrere Anfragen (Login, Warenkorb).
+(HTTP-Request/Response: siehe 2.1.)\\
+\textbf{Wie?} Server legt Session an (Daten \textbf{serverseitig}),
+vergibt \textbf{Session-ID}, meist per Cookie; Client sendet sie bei
+jeder Anfrage mit.\\
+\textbf{Session vs.\ Cookie:} im Cookie steht \textbf{nur die ID}, nicht
+die Daten.\\[2pt]
+\textbf{Schlüsselidee:} Wer die Session-ID besitzt, ist für den Server
+der eingeloggte Benutzer.
+\end{mainbox}
+
+\begin{mainbox}{6 Eigenschaften einer sicheren Session}
+\begin{enumerate}
+    \item \textbf{Unvorhersehbar}: kryptografisch zufällig, nicht aus
+          Timestamp/Benutzername ableitbar
+    \item \textbf{Länge}: mind.\ \textbf{128 Bit} Entropie (16 Bytes
+          zufällig, Base64 = 24 Zeichen)
+    \item nur über \textbf{HTTPS}
+    \item \textbf{Ablaufzeit}: Idle Timeout + Absolute Timeout
+    \item \textbf{neue Session-ID nach Login} (gegen Session-Fixation)
+    \item \textbf{Invalidierung bei Logout} (serverseitig)
+\end{enumerate}
+\end{mainbox}
+
+\begin{mainbox}{Session-Lifecycle}
+\begin{enumerate}
+    \item \textbf{Erstellen}: Login $\to$ Credentials prüfen $\to$ neue
+          Session + neue ID
+    \item \textbf{Übermitteln}: ID an Client (\texttt{Set-Cookie})
+    \item \textbf{Validieren}: Client sendet ID mit, Server prüft, ob
+          Session existiert und gültig ist
+    \item \textbf{Erneuern}: neue ID bei kritischen Aktionen (Login,
+          Rechteänderung)
+    \item \textbf{Beenden}: Logout/Timeout $\to$ serverseitig löschen,
+          Cookie im Browser ungültig
+\end{enumerate}
+\end{mainbox}
+
+\begin{mainbox}{Session-Fixation}
+\begin{enumerate}
+    \item Angreifer holt sich eine gültige (nicht eingeloggte)
+          Session-ID
+    \item schickt dem Opfer einen Link mit dieser ID:\\
+          \texttt{bank.example.com/}\\
+          \texttt{\ \ ?sessionid=ATTACKER\_ID}
+    \item Opfer klickt und \textbf{loggt sich ein}
+    \item App verknüpft den Login mit der fixierten ID (\textbf{nicht
+          erneuert})
+    \item Angreifer kennt die ID $\to$ übernimmt die Session
+\end{enumerate}
+\textbf{Voraussetzung:} App akzeptiert \textbf{externe} Session-IDs und
+vergibt nach Login \textbf{keine neue} ID.\\
+\textbf{Schutz:} neue ID nach Login (\texttt{session\_regenerate\_id}),
+IDs nur aus Cookies akzeptieren.
+\end{mainbox}
+
+\begin{subbox}{Fixation vs.\ Hijacking}
+\textbf{Fixation:} Angreifer \emph{gibt} die ID \emph{vor} dem Login
+vor.\\
+\textbf{Hijacking:} Angreifer \emph{stiehlt} eine ID \emph{nach} dem
+Login (z.B.\ per XSS, Infostealer wie beim EA-Hack).
+\end{subbox}
+
+\subsection{Cookies \& Same-Origin-Policy}
+
+\begin{mainbox}{HTTP Cookies}
+\textbf{Schlüssel-Wert-Paar}, vom Server per \texttt{Set-Cookie}
+gesetzt; der Browser speichert es und sendet es bei jeder
+\textbf{passenden} Anfrage automatisch mit.\\
+Verwendung: Session-ID, Personalisierung, Tracking.\\
+\textbf{Attribute:} Gültigkeit (\texttt{Expires}, \texttt{Max-Age}),
+Scope (\texttt{Domain}, \texttt{Path}), Sicherheit (\texttt{Secure},
+\texttt{HttpOnly}, \texttt{SameSite}).
+\end{mainbox}
+
+\begin{mainbox}{Sicherheits-Attribute}
+\begin{itemize}
+    \item \textbf{HttpOnly}: kein Zugriff per \textbf{JavaScript}
+          (auch gleiche Origin) $\to$ gegen \textbf{XSS}
+    \item \textbf{Secure}: nur über \textbf{HTTPS} übertragen
+    \item \textbf{SameSite}: nicht/eingeschränkt bei
+          \textbf{Cross-Site-Requests} senden $\to$ gegen \textbf{CSRF}
+\end{itemize}
+\textbf{SameSite-Werte:}
+\begin{itemize}
+    \item \texttt{None}: bei allen Cross-Site-Anfragen;
+          \textbf{erfordert Secure}; nur für legitime Fälle
+          (Payment-Provider)
+    \item \texttt{Lax}: bei \textbf{Navigation (GET)} von aussen
+          mitgesendet, nicht bei POST/PUT fremder Seiten;
+          \textbf{Browser-Standard}
+    \item \texttt{Strict}: nur bei Anfragen der \textbf{gleichen}
+          Site; stärkster CSRF-Schutz, aber kein Cookie beim Folgen
+          eines externen Links (UX)
+\end{itemize}
+\end{mainbox}
+
+\begin{subbox}{Beispiel Session-Cookie}
+\texttt{PHPSESSID} = \texttt{c63e6103\ldots9757ba} (32 Hex = 128 Bit),
+Domain \texttt{hslu-bank.ch}, Pfad \texttt{/}, Expires: Sitzung,
+HttpOnly \checkmark, Secure \checkmark, SameSite \texttt{Strict}.
+\end{subbox}
+
+\begin{mainbox}{Domain \& Path}
+\textbf{Domain:}
+\begin{itemize}
+    \item weggelassen: nur die \textbf{exakte} Ursprungsdomain
+    \item \texttt{Domain=example.com}: auch für \textbf{Subdomains}
+\end{itemize}
+Zu weit gefasst $\to$ Cookie-Leakage. Empfehlung: weglassen oder exakt
+setzen.\\
+\textbf{Path:} \texttt{Path=/} alle Anfragen;
+\texttt{Path=/admin} nur \texttt{/admin/*}. Granular für mehrere Apps,
+aber \textbf{kein Sicherheitsmerkmal} (JS der Domain kommt trotzdem
+dran).
+\end{mainbox}
+
+\begin{mainbox}{Same-Origin-Policy (SOP)}
+JavaScript darf nur auf Ressourcen mit \textbf{derselben Origin}
+zugreifen.\\
+\textbf{Origin = Protokoll + Host + Port}\\[2pt]
+Basis-URL:\\ \texttt{http://www.example.com/dir/page.html}\\
+\renewcommand*{\arraystretch}{1.05}
+\setlength{\tabcolsep}{2pt}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}X l@{}}
+\texttt{http://www.example.com/dir/} & \checkmark\ gleich \\
+\texttt{http://www.example.com:81/} & $\times$ Port \\
+\texttt{https://www.example.com/} & $\times$ Protokoll \\
+\texttt{http://en.example.com/} & $\times$ Host \\
+\end{tabularx}
+\end{mainbox}
+
+\begin{subbox}{SOP schützt Cookies nicht allein}
+\begin{itemize}
+    \item Cookies werden nach \textbf{Domain/Path} gesendet, nicht nach
+          Origin.
+    \item SOP ersetzt nicht \textbf{SameSite}: SOP regelt nicht,
+          \emph{bei welchen Requests} Cookies mitgehen.
+    \item SOP ersetzt nicht \textbf{HttpOnly}: SOP verhindert nur
+          Cross-Origin-Lesen von \texttt{document.cookie}; HttpOnly
+          sperrt auch JS der gleichen Origin (XSS).
+\end{itemize}
+$\Rightarrow$ Session-Cookies brauchen \textbf{alle drei} Attribute.
+\end{subbox}
+
+\subsection{Security Headers: HSTS \& CSP}
+
+\begin{mainbox}{HTTP Security Headers}
+\textbf{Response}-Header, mit denen der Server dem Browser sagt, wie er
+Inhalte behandeln soll. Gesetzt im Webserver (nginx, Apache),
+Application Server oder in der App (Middleware); fehlende Header zeigt
+z.B.\ \texttt{securityheaders.com}.\\
+\textbf{Der Server empfiehlt, der Browser erzwingt.}
+\end{mainbox}
+
+\begin{mainbox}{HSTS (Strict-Transport-Security)}
+Erzwingt \textbf{HTTPS}; Browser lehnt HTTP automatisch ab. Schützt vor
+\textbf{SSL-Stripping} und \textbf{Downgrade}-Angriffen.\\[2pt]
+\texttt{Strict-Transport-Security:}\\
+\texttt{\ \ max-age=31536000; includeSubDomains}\\[2pt]
+\texttt{max-age}: Dauer in Sekunden ($31\,536\,000$\,s = 365 Tage);
+\texttt{includeSubDomains}: auch alle Subdomains.
+\end{mainbox}
+
+\begin{mainbox}{CSP (Content-Security-Policy)}
+Legt fest, von welchen \textbf{Quellen} Skripte, Styles, Bilder geladen
+werden dürfen $\to$ gegen \textbf{XSS}.\\[2pt]
+\renewcommand*{\arraystretch}{1.05}
+\setlength{\tabcolsep}{2pt}
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X@{}}
+\texttt{default-src 'self'} & Fallback: nur eigene Origin \\
+\texttt{script-src 'self'} & JS: eigene Origin\\
+\ \ \texttt{https://cdn.\ldots} & \ \ + dieses CDN \\
+\texttt{style-src \ldots} & \texttt{'unsafe-inline'}: Inline-Styles ok \\
+\texttt{img-src 'self' data:} & Bilder + \texttt{data:}-URLs \\
+\texttt{frame-ancestors 'none'} & nie einbetten (Clickjacking) \\
+\texttt{report-uri /csp-\ldots} & Verstösse melden \\
+\end{tabularx}\\[2pt]
+\texttt{<script src="https://}\\
+\texttt{\ \ evil.example.com/x.js">}\\
+wird \textbf{blockiert}: Quelle nicht in \texttt{script-src}.
+\end{mainbox}
+
+\begin{subbox}{Weitere Security Headers}
+\begin{itemize}
+    \item \texttt{X-Frame-Options}: gegen \textbf{Clickjacking};
+          \texttt{DENY} oder \texttt{SAMEORIGIN}
+    \item \texttt{X-Content-Type-Options}: gegen
+          \textbf{MIME-Sniffing}; \texttt{nosniff}
+    \item \texttt{Referrer-Policy}: steuert gesendete
+          Referrer-Infos;\\
+          \texttt{strict-origin-when-cross-origin}
+    \item \texttt{Permissions-Policy}: schränkt Browser-Features
+          ein;\\
+          \texttt{geolocation=(), camera=()}
+\end{itemize}
+\end{subbox}
+
+\subsection{Best Practices \& Zusammenfassung}
+
+\begin{mainbox}{Checkliste sichere Sessions}
+\begin{enumerate}
+    \item HTTPS erzwingen (HSTS, HTTP $\to$ HTTPS umleiten)
+    \item Security Headers setzen (CSP, X-Frame-Options,
+          X-Content-Type-Options, \ldots)
+    \item Session-IDs kryptografisch zufällig, $\geq$ 128 Bit Entropie
+    \item externe Session-IDs ablehnen (nur Cookies)
+    \item Cookies: \textbf{HttpOnly + Secure + SameSite}
+    \item nach Login neue Session-ID
+          (\texttt{session\_regenerate\_id})
+    \item Idle Timeout + Absolute Timeout
+    \item Logout: serverseitig invalidieren + Cookie löschen
+\end{enumerate}
+Eine Session ist nur so sicher wie ihre \textbf{schwächste Stelle}:
+nutzlos bei unsicheren Passwörtern oder Phishing.
+\end{mainbox}
+
+\begin{subbox}{Häufige Fehler \& Tipps}
+\begin{itemize}
+    \item Cookie $\neq$ Session: Cookie trägt nur die ID, Daten liegen
+          auf dem Server.
+    \item HttpOnly schützt vor \textbf{XSS}-Diebstahl, SameSite vor
+          \textbf{CSRF}, Secure vor Mitlesen ohne TLS.
+    \item \texttt{SameSite=None} nur \textbf{mit} Secure.
+    \item Origin = Protokoll + Host + \textbf{Port}; http vs.\ https ist
+          schon eine andere Origin.
+    \item Path ist \textbf{kein} Sicherheitsmerkmal.
+    \item Logout nur clientseitig (Cookie löschen) reicht nicht:
+          Session \textbf{serverseitig} invalidieren.
+    \item DRDoS: Absender-IP gefälscht = Opfer; SYN-Flood: viele
+          halboffene Verbindungen.
+\end{itemize}
+\end{subbox}
+
+\begin{subbox}{Zusammenfassung}
+Stack: ARP-Spoofing (DAI), DRDoS (BCP38), SYN-Flood (SYN Cookies), DNS
+Poisoning (Quellports, DNSSEC) $\cdot$ OWASP Top 10:2025, A01 Broken
+Access Control $\cdot$ Session: zufällig ($\geq$ 128 Bit), neu nach
+Login, Timeouts, Logout serverseitig $\cdot$ Cookies: HttpOnly, Secure,
+SameSite; SOP allein reicht nicht $\cdot$ HSTS erzwingt HTTPS, CSP
+erlaubte Quellen.
+\end{subbox}
+
+% ============================================================================
 % TIPS FOR AVOIDING OVERFULL BOXES
 % ============================================================================
 %

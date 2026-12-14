@@ -5481,6 +5481,333 @@ mit max.\ Nutzen bei min.\ Risiko.
 \end{subbox}
 
 % ============================================================================
+% SECTION: OS VIRTUALISIERUNG
+% ============================================================================
+\section{OS Virtualisierung}
+
+\subsection{Hypervisor vs.\ Container}
+
+\begin{mainbox}{Idee}
+``Hypervisors are the living proof of operating system's incompetence!''
+(Glauber Costa, 2012)
+\begin{itemize}
+    \item Hypervisor gleicht Mängel im OS aus: OS (Windows) kann nicht
+          selbst virtualisieren.
+    \item OS-Virtualisierung = Antwort der OS-Hersteller (Unix/Linux)
+          auf den Hypervisor.
+    \item Einordnung: HW-Partitionierung $\to$ HW-Virtualisierung
+          (Hypervisor) $\to$ \textbf{OS-Virtualisierung} (leichteste
+          Form, siehe 17.1).
+\end{itemize}
+\end{mainbox}
+
+\begin{mainbox}{Schichtenmodell}
+\renewcommand*{\arraystretch}{1.1}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}l|l@{}}
+\textbf{VM (Hypervisor)} & \textbf{Container} \\ \hline
+App & App \\
+Binaries/Libraries & Binaries/Libraries \\
+\textbf{Guest OS} (pro VM) & --- \\
+\textbf{Hypervisor} & --- \\
+Host OS & Host OS (\textbf{ein Kern}) \\
+Server-HW & Server-HW \\
+\end{tabular}\\[2pt]
+Container \textbf{sparen} Guest OS und Hypervisor ein und verwenden den
+\textbf{Kernel des Host-OS}. Virtuelle Instanz = App + Libs.
+\end{mainbox}
+
+\begin{subbox}{Provisionierung im Vergleich}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrl@{}}
+Bare Metal & 8--24\,h & Schwergewicht \\
+Cloud-VM & 5--10\,min & noch gewichtig \\
+Container & 5--15\,s & super leicht \\
+\end{tabular}\\[2pt]
+Frage der Folie: was provisioniert/skaliert im \textbf{ms}-Bereich
+(``Papiergewicht'')? Lücke auf der Folie; die Referenzen nennen
+\textbf{Serverless} und \textbf{Unikernels}.
+\end{subbox}
+
+\subsection{Operating System Virtualisierung}
+
+\begin{mainbox}{Definition Container}
+Ein \textbf{Linux-Container (LXC)} ist eine \textbf{Gruppe von Prozessen}
+auf einem Server, \textbf{komplett isoliert} von anderen Prozessen.\\
+Hypervisor abstrahiert die \textbf{HW} logisch; Container sorgen für
+\textbf{Isolation}, sodass mehrere Apps \textbf{dieselbe OS-Instanz}
+verwenden.\\
+Instanz eines virtuellen OS: \textbf{Container} (Linux),
+\textbf{Zone} (Solaris), \textbf{Jail} (BSD).
+\end{mainbox}
+
+\begin{mainbox}{Eigenschaften der OS-Virtualisierung}
+\begin{itemize}
+    \item \textbf{kein Hypervisor}, also kein \textbf{Trap \& Emulate}
+    \item nur wenige zusätzliche CPU-Zyklen (z.B.\ Mapping UID
+          $\to$ vUID)
+    \item nur \textbf{ein einziger Kernel}
+          (Ausnahme: Solaris Kernel-Zones)
+\end{itemize}
+\end{mainbox}
+
+\begin{subbox}{Vor- \& Nachteile (Folien)}
+\textbf{Kann:}
+\begin{itemize}
+    \item feingranulare Kontrolle einzelner Prozesse/Apps
+    \item Isolation von Applikationen
+    \item transparente Migration \textbf{einzelner Apps} (Hypervisor
+          migriert nur ganze OS-Instanzen)
+\end{itemize}
+\textbf{Kann nicht:}
+\begin{itemize}
+    \item keine \textbf{fremden OS}: z.B.\ kein Windows-Programm auf
+          Linux-Kern
+    \item Zonen müssen auf \textbf{demselben Patch-Level} laufen wie
+          OS/Kern
+    \item höhere Anforderungen an SysAdmin
+    \item Ressourcen-Management muss \textbf{eingeschaltet} werden
+\end{itemize}
+\end{subbox}
+
+\begin{subbox}{Docker: Vor- \& Nachteile (Artikel)}
+\textbf{+} 1.\ geringer Ressourcenverbrauch (kein ganzes OS, Kernel
+geteilt, Erstellen per Einzeiler) $\cdot$ 2.\ sehr skalierbar (schnell
+auf andere Hosts/Cloud) $\cdot$ 3.\ ideal für \textbf{Microservices}
+(Workload muss aber dafür gebaut sein) $\cdot$ 4.\ hybride Netzwerke,
+OS-übergreifend $\cdot$ 5.\ schnelle Bereitstellung über Images
+(Sekunden).\\[2pt]
+\textbf{--} 6.\ \textbf{Sicherheit}: gemeinsamer Kernel $\Rightarrow$
+ein Angriff kann mehrere Container kompromittieren $\cdot$ 7.\ komplex
+in Einrichtung, Verwaltung, Monitoring (Kubernetes) $\cdot$ 8.\ in
+Windows noch nicht ausgereift (vs.\ Hyper-V) $\cdot$ 9.\ zu hohe
+Erwartungen der Entscheidungsträger $\cdot$ 10.\ wenig Fachpersonal.
+\end{subbox}
+
+\subsection{OS-Virtualisierung in der Praxis}
+
+\begin{mainbox}{Welche OS können es?}
+\renewcommand*{\arraystretch}{1.1}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}ll@{}}
+\textbf{BSD} & \textbf{Jails} (Idee entstanden) \\
+\textbf{Solaris} & \textbf{Zonen} (Begriff geprägt) \\
+\textbf{Linux} & \textbf{Container (LXC)}, im Kern \\
+\textbf{Windows} & Container ab Server 2016,\\
+ & Kubernetes ab Server 2019 \\
+\end{tabular}
+\end{mainbox}
+
+\begin{mainbox}{3 Linux-Erweiterungen für Container}
+\begin{enumerate}
+    \item \textbf{chroot}: Filesystem-Grenzen für Prozesse
+    \item \textbf{cgroups}: Ressourcen-Sharing zwischen Prozessgruppen
+    \item \textbf{Namespaces} (ns): eigene Sicht auf globale Ressourcen
+\end{enumerate}
+\textbf{LXC} = Sammlung von Werkzeugen, die mit chroot, namespaces und
+cgroups interagieren; sonst hat der Linux-Kern schon alles.\\[2pt]
+\textbf{Merkregel:} \textbf{chroot} = \emph{wo} (Dateien),
+\textbf{cgroups} = \emph{wie viel} (Ressourcen),
+\textbf{Namespaces} = \emph{was sichtbar} (IDs, Netz, \ldots).
+\end{mainbox}
+
+\subsection{Isolation}
+
+\begin{mainbox}{chroot (Filesystem)}
+Ändert das \textbf{Root-Verzeichnis} für den laufenden Prozess
+\textbf{und dessen Kinder} und isoliert ihn vom Rest der Maschine.
+Kein Zugriff auf Dateien/Kommandos ausserhalb dieses Baums.\\
+Das modifizierte Umfeld heisst \textbf{chroot jail}.\\[2pt]
+\textbf{Beispiel:} unter \texttt{/home/joe} eine neue FS-Struktur
+(\texttt{/usr}, \texttt{/bin}, \ldots) anlegen, \texttt{chroot} darauf:
+für den Prozess ist \texttt{/home/joe} jetzt \texttt{/}. Wechsel
+zwischen \texttt{/} und dem darüberliegenden \texttt{joe} ist in
+keine Richtung mehr möglich.
+\end{mainbox}
+
+\begin{mainbox}{cgroups (Control Groups, Ressourcen)}
+\begin{itemize}
+    \item \textbf{Kernel-Feature} (neben Namespaces)
+    \item alloziert Systemressourcen (\textbf{CPU}-Zeit, \textbf{Memory},
+          \textbf{Netzwerk}-Bandbreite, \textbf{Block-IO}, Kombinationen)
+          an benutzerdefinierte Gruppen von Tasks (Prozessen)
+    \item feingranulare Kontrolle: Zuordnung, Priorisierung,
+          Verwaltung, Überwachung
+    \item hierarchisch wie Prozesse: Kinder \textbf{erben} die
+          Attribute der Eltern
+\end{itemize}
+\textbf{cgroup-Prozessmodell} vs.\ Unix-Prozessmodell:
+\begin{itemize}
+    \item Unix: \textbf{ein einziger Baum} von Prozessen (``single
+          Tree'')
+    \item cgroups: \textbf{mehrere separate Hierarchien} (SubTrees)
+          gleichzeitig
+    \item Grund: jede Hierarchie ist an ein oder mehrere
+          \textbf{Subsysteme} gebunden; ein Subsystem = \textbf{eine
+          Ressource} (z.B.\ CPU, Memory)
+\end{itemize}
+\end{mainbox}
+
+\begin{mainbox}{Namespaces (Namensräume)}
+Abstrahiert eine \textbf{globale Systemressource} so, dass der Prozess im
+Namespace meint, er besitze sie \textbf{allein}. Änderungen sind nur für
+Mitglieder \textbf{desselben} Namespace sichtbar.\\
+Bekannt aus Java (\texttt{java.util.Date}), C++ (\texttt{std::array}),
+XML (\texttt{xmlns}), Windows-Pfaden.\\
+Verwaltung durch den \textbf{Kern} (gibt es nur einmal): er mappt z.B.\
+die uid/gid jedes Containers auf eigene Host-IDs.
+\end{mainbox}
+
+\begin{mainbox}{Linux Namespaces}
+\begin{itemize}
+    \item \textbf{Mount:} FS-Mount-Points $\to$ eigene Sicht auf die
+          FS-Hierarchie
+    \item \textbf{UTS:} Node- und Domainname $\to$ eigener Name pro
+          Container
+    \item \textbf{IPC:} Ressourcen für Interprozess-Kommunikation
+    \item \textbf{PID:} Prozess-ID-Raum $\to$ gleiche PIDs in
+          verschiedenen Namespaces, jeder Container hat sein
+          \texttt{init} mit \textbf{PID 1}
+    \item \textbf{Network:} Netzwerk-Ressourcen $\to$ eigenes
+          Interface pro Namespace
+    \item \textbf{User:} UID/GID-Raum $\to$ \textbf{root} im
+          Namespace, \textbf{ohne Privilegien} ausserhalb
+\end{itemize}
+\end{mainbox}
+
+\begin{subbox}{Sicherheit: SELinux}
+Seit Kernel 2.6; führt \textbf{Mandatory Access Control (MAC)} ein.\\
+Prozess fordert Aktion an $\to$ \textbf{SELinux Security Server}
+(prüft gegen \textbf{Policy Repository}) $\to$ ja: Zugriff auf Objekt;
+nein: Eintrag ins SELinux-Log.\\
+\textbf{Security Context (SC)} = ID + Rolle + Domäne;
+Domäne = SC zum Anmeldezeitpunkt.
+\end{subbox}
+
+\subsection{Docker}
+
+\begin{mainbox}{Docker}
+\begin{itemize}
+    \item \textbf{SW-Layer über Linux-Containern}: nutzt LXC-Mechanismen,
+          um Apps in Containern bereitzustellen
+    \item erzeugt eigene \textbf{Namespaces} und \textbf{cgroups} pro
+          App (Virtualisierungs-APIs, Library \textbf{libcontainer})
+    \item Docker-Container sind \textbf{read-only} und hochgradig
+          \textbf{portierbar}
+    \item Docker-Overlay abstrahiert das darunterliegende OS
+          (Standardschnittstellen); Instanzen enthalten nur die nötigen
+          Runtimes ihres eigenen OS-Images
+\end{itemize}
+\textbf{LXC} ist eine \textbf{Container-Technologie}; \textbf{Docker} ist
+eine \textbf{Applikations-Engine} auf Container-Basis (=
+\textbf{SW-Verteilung}).
+\end{mainbox}
+
+\begin{subbox}{LXC vs.\ Docker}
+\renewcommand*{\arraystretch}{1.1}
+\setlength{\tabcolsep}{2pt}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X@{}}
+\textbf{LXC} & \textbf{Docker} \\ \hline
+wie VM mit vollem OS & \textbf{eine App} pro Container \\
+FS-neutral & \textbf{read-only Layers} (AUFS/ Devicemapper) \\
+Daten im oder ausserhalb des Containers & Instanzen \textbf{flüchtig};
+persistente Daten in Bind Mounts/Volumes \\
+lose gekoppelte oder zusammengesetzte Stacks & lose gekoppelte
+Single-App-Container \\
+\end{tabularx}
+\end{subbox}
+
+\begin{mainbox}{Docker-Begriffe (MS E-Book)}
+\begin{itemize}
+    \item \textbf{Image:} Paket mit allen Abhängigkeiten + Konfiguration;
+          Schichten (Layers) aus Base Images; \textbf{unveränderlich}
+    \item \textbf{Dockerfile:} Textdatei mit Anweisungen zum Bauen eines
+          Images (Base Image, dann Installieren, Kopieren, \ldots)
+    \item \textbf{Build:} Image aus Dockerfile erzeugen
+          (\texttt{docker build})
+    \item \textbf{Container:} \textbf{Instanz eines Images}, führt eine
+          App/einen Service aus; Skalieren = mehrere Container aus
+          einem Image
+    \item \textbf{Volume:} beschreibbares FS (lebt auf dem Host), da
+          Images read-only sind
+    \item \textbf{Tag:} Label für Version/Variante eines Images
+    \item \textbf{Repository:} Sammlung verwandter Images (per Tag
+          unterschieden)
+    \item \textbf{Registry:} Dienst, der Repositories anbietet
+          (\textbf{Docker Hub}, Azure Container Registry, privat)
+    \item \textbf{Compose:} YAML-Datei für Multi-Container-Apps
+          (\texttt{docker-compose up})
+    \item \textbf{Cluster/Orchestrator:} viele Docker-Hosts als einer
+          verwalten (Kubernetes, Swarm, Service Fabric)
+\end{itemize}
+Analogie: Image = read-only Festplatte, Container = Computer mit dieser
+Platte (ein-/ausschaltbar).
+\end{mainbox}
+
+\begin{subbox}{Container vs.\ VM (MS E-Book)}
+Container brauchen viel weniger Ressourcen $\Rightarrow$ schneller
+Start, \textbf{höhere Dichte} (mehr Services pro HW, tiefere Kosten).
+Nachteil des geteilten Kernels: \textbf{weniger Isolation} als VMs.
+Ziel des Images: \textbf{gleiche Umgebung} in Dev, QA, Staging, Prod
+(``It runs on Docker'').\\
+Windows: \textbf{Windows Server Containers} teilen den Kernel;
+\textbf{Hyper-V Containers} laufen je in einer optimierten VM (eigener
+Kernel, bessere Isolation).
+\end{subbox}
+
+\begin{subbox}{Workflow \& Lebenszyklus}
+\textbf{Inner-Loop:} 1.\ App coden $\to$ 2.\ Dockerfile(s) schreiben
+$\to$ 3.\ Images bauen (\texttt{docker build}) $\to$ 4.\ (opt.)
+Services in \texttt{docker-compose.yml} $\to$ 5.\ Container/Compose-App
+starten $\to$ 6.\ testen $\to$ 7.\ pushen (\texttt{git push}) oder
+weiterentwickeln.\\[2pt]
+Image herunterladen: \texttt{docker pull ubuntu}\\
+Image suchen: \texttt{docker search nodejs}\\
+Container (+ App) starten:\\
+\texttt{docker run ubuntu echo Hello world}
+\end{subbox}
+
+\subsection{Lernkontrolle \& Zusammenfassung}
+
+\begin{subbox}{Lernkontrolle: Kurzantworten}
+\textbf{1.} Server-Virtualisierung: HW-Partitionierung, Hypervisor,
+\textbf{OS-Virtualisierung} (leichteste Form, kein Hypervisor, ein
+Kern). \textbf{2.} Container (Linux), Zone (Solaris), Jail (BSD).
+\textbf{3.} siehe Vor-/Nachteile oben. \textbf{4.} Blockschema:
+HW $\to$ Host-OS (Kernel mit namespaces + cgroups) $\to$ Container
+(Libs + App). \textbf{5.} chroot, cgroups, Namespaces. \textbf{6.} chroot:
+neues Root-Dir für Prozess + Kinder (jail). \textbf{7./8.} cgroups:
+Ressourcen pro Prozessgruppe; mehrere Hierarchien, je an Subsysteme
+gebunden. \textbf{9./10.} Namespaces: jeder Container hat eigene
+PIDs, UIDs, Netz, Hostname, Mounts, IPC. \textbf{11.} Docker:
+App-Engine/SW-Verteilung über LXC.
+\end{subbox}
+
+\begin{subbox}{Häufige Fehler \& Tipps}
+\begin{itemize}
+    \item Container haben \textbf{kein eigenes OS/Kernel}: kein
+          Windows-Container auf Linux-Kern.
+    \item cgroups $\neq$ Namespaces: cgroups \textbf{begrenzen}
+          Ressourcen, Namespaces \textbf{isolieren} die Sicht.
+    \item cgroups: \emph{mehrere} Hierarchien (je Subsystem), Unix-Prozesse:
+          \emph{ein} Baum.
+    \item Docker ist \textbf{nicht} LXC: Docker = App-Engine/Verteilung
+          auf Container-Basis.
+    \item Image (unveränderlich, Vorlage) $\neq$ Container (laufende
+          Instanz).
+\end{itemize}
+\end{subbox}
+
+\begin{subbox}{Zusammenfassung}
+Container = \textbf{Prozess-Virtualisierung}: Prozesse in
+\textbf{Namespaces} separieren, ihnen per \textbf{cgroups} Ressourcen
+zuweisen, mit \textbf{chroot} ein neues Root-Verzeichnis geben. Ein
+Kernel, kein Hypervisor $\Rightarrow$ leicht, schnell (Sekunden),
+dicht; dafür weniger Isolation und nur gleiches OS. \textbf{Docker}
+verpackt Apps als Images und verteilt sie.
+\end{subbox}
+
+% ============================================================================
 % TIPS FOR AVOIDING OVERFULL BOXES
 % ============================================================================
 %

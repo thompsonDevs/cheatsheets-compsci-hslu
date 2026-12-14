@@ -3020,6 +3020,265 @@ Prüfen: $g^s = 2^4 = 16$, \ $t \cdot y^3 = 9 \cdot 12 = 108 \Mod 23 = 16$
 \end{subbox}
 
 % ============================================================================
+% SECTION: ENDLICHE KÖRPER
+% ============================================================================
+\section{Endliche Körper}
+
+\subsection{Körper \& Satz von Galois}
+
+\begin{mainbox}{Definition 1: Körper}
+Eine Menge $G$ mit zwei Operationen $*$ und $\circ$ heisst
+\textbf{Körper}, wenn
+\begin{itemize}
+    \item $(G, *)$ eine \textbf{kommutative Gruppe} ist
+          (neutrales Element $n$),
+    \item $(G \setminus \{n\}, \circ)$ eine \textbf{kommutative Gruppe}
+          ist,
+    \item das \textbf{Distributivgesetz} gilt:\\
+          $a \circ (b * c) = (a \circ b) * (a \circ c)$.
+\end{itemize}
+Endlich viele Elemente $\Rightarrow$ \textbf{endlicher} Körper.\\
+In jedem Körper gilt $a \circ n = n$ (``mal 0 gibt 0''):
+$a \circ n = a \circ (n * n) = (a \circ n) * (a \circ n)$, dann
+$(a \circ n)'$ addieren $\Rightarrow$ $n = a \circ n$.
+\end{mainbox}
+
+\begin{subbox}{Beispiele}
+\begin{itemize}
+    \item $\R$, $\Q$ mit $+$ und $\cdot$ (unendlich)
+    \item $\Z_p$ mit $+$, $\cdot$ mod $p$, $p$ \textbf{prim}: endlicher
+          Körper, da $\Z_p^* = \Z_p \setminus \{0\}$
+    \item $\Z_n$, $n$ \textbf{nicht} prim: \textbf{kein} Körper, z.B.\
+          $\Z_6^* = \{1, 5\} \neq \Z_6 \setminus \{0\}$;
+          in $\Z_4$ hat $2$ kein Inverses ($2 \cdot 2 = 0$)
+\end{itemize}
+Distributiv mod 7:
+$4 \cdot (3 + 6) = 4 \cdot 2 = 1$,\
+$4 \cdot 3 + 4 \cdot 6 = 5 + 3 = 1$ \checkmark
+\end{subbox}
+
+\begin{mainbox}{Satz von Galois}
+\begin{itemize}
+    \item Die Anzahl Elemente eines endlichen Körpers ist immer eine
+          \textbf{Primzahlpotenz} $p^n$.
+    \item Zu jedem $p^n$ gibt es (bis auf Umbenennung) \textbf{genau
+          einen} Körper mit $p^n$ Elementen.
+    \item Diese Körper $\mathbb{F}_{p^n}$ heissen \textbf{Galoisfelder}.
+\end{itemize}
+$\mathbb{F}_p = \Z_p$ (rechnen mod $p$). Für $n > 1$ ist
+$\mathbb{F}_{p^n} \neq \Z_{p^n}$: dort wird mit \textbf{Polynomen}
+gerechnet.\\
+Kein Körper mit 6, 10, 12, \ldots\ Elementen.
+\end{mainbox}
+
+\subsection{Polynome \& Galoisfelder konstruieren}
+
+\begin{mainbox}{Definition 2: Polynome über $K$}
+Polynom vom \textbf{Grad} $n$ über dem Körper $K$:
+$$a_n x^n + a_{n-1} x^{n-1} + \ldots + a_1 x + a_0, \quad a_i \in K$$
+$K[x]$: alle Polynome mit Koeffizienten aus $K$. Addieren/multiplizieren
+durch Zusammenfassen gleicher Potenzen (Koeffizienten in $K$ rechnen,
+z.B.\ mod $p$).\\[2pt]
+\textbf{Irreduzibel:} nicht als Produkt zweier Polynome vom Grad
+$\geq 1$ darstellbar (analog zu ``prim'').
+\begin{itemize}
+    \item $x^2 + 1$ irreduzibel über $\R$
+    \item $x^2 - 1 = (x + 1)(x - 1)$ reduzibel über $\R$
+    \item $x^2 + 1 = (x + 1)(x + 1)$ reduzibel über $\Z_2$
+\end{itemize}
+\textbf{Test Grad 2 oder 3:} irreduzibel $\iff$ \textbf{keine Nullstelle}
+in $K$ (alle Werte einsetzen). Über $\Z_2$: $x^2 + x + 1$ hat
+$0 \mapsto 1$, $1 \mapsto 1$ $\Rightarrow$ irreduzibel.
+\end{mainbox}
+
+\begin{subbox}{Rechenbeispiele}
+\begin{align*}
+&(3x^2 + 5x - 1) + (x^3 - x^2 - 6x + 2)\\
+&\quad = x^3 + 2x^2 - x + 1\\
+&(x^2 + 2x - 1) \cdot (x^3 - 3)\\
+&\quad = x^5 + 2x^4 - x^3 - 3x^2 - 6x + 3
+\end{align*}
+\end{subbox}
+
+\begin{mainbox}{Satz 2: Division mit Rest}
+$m$ Polynom vom Grad $n \geq 1$. Für jedes $p \in K[x]$ gibt es
+\textbf{Quotient} $Q = p \Div m$ und \textbf{Rest} $R = p \Mod m$ mit
+$\text{Grad}(R) < n$:
+$$p = Q \cdot m + R = (p \Div m) \cdot m + (p \Mod m)$$
+\textbf{Verfahren} (schriftliche Polynomdivision): höchsten Term von $p$
+durch höchsten Term von $m$ teilen $\to$ Term von $Q$; Term$\cdot m$
+abziehen; wiederholen, bis Grad $< n$.
+\end{mainbox}
+
+\begin{subbox}{Aufgabe 1: Polynomdivision}
+\begin{align*}
+&\phantom{-}(4x^5 - x^4 + 2x^3 + x^2) : (x^2 + 1)\\
+&-(4x^5 + 4x^3) \to -x^4 - 2x^3 + x^2\\
+&-(-x^4 - x^2) \to -2x^3 + 2x^2\\
+&-(-2x^3 - 2x) \to 2x^2 + 2x\\
+&-(2x^2 + 2) \to 2x - 2
+\end{align*}
+$Q = \mathbf{4x^3 - x^2 - 2x + 2}$, \ $R = \mathbf{2x - 2}$
+\end{subbox}
+
+\begin{subbox}{Aufgabe 2: Division durch $x - 5$}
+\begin{align*}
+&\phantom{-}(x^3 - 12x^2 + 5x + 150) : (x - 5)\\
+&-(x^3 - 5x^2) \to -7x^2 + 5x + 150\\
+&-(-7x^2 + 35x) \to -30x + 150\\
+&-(-30x + 150) \to 0
+\end{align*}
+$Q = \mathbf{x^2 - 7x - 30}$, \ $R = \mathbf{0}$
+(also ist $5$ eine Nullstelle von $p$)
+\end{subbox}
+
+\begin{mainbox}{Satz 3: Konstruktion von $\mathbb{F}_{p^n}$ ($n > 1$)}
+\begin{enumerate}
+    \item Irreduzibles Polynom $m \in \mathbb{F}_p[x]$ vom
+          \textbf{Grad $n$} bestimmen.
+    \item \textbf{Elemente} von $\mathbb{F}_{p^n}$: alle Restpolynome
+          mod $m$, d.h.\ alle Polynome vom Grad $< n$ mit Koeff.\
+          in $\Z_p$:
+          $a_{n-1}x^{n-1} + \ldots + a_0$ ($p^n$ Stück).
+    \item \textbf{Plus/Mal}: Polynome addieren/multiplizieren,
+          Koeffizienten mod $p$, Resultat mod $m$.
+\end{enumerate}
+\textbf{Merkregel:} wie $\Z_p$ = ``Zahlen mod Primzahl''
+ist $\mathbb{F}_{p^n}$ = ``Polynome mod irreduzibles Polynom''.
+\end{mainbox}
+
+\begin{subbox}{Aufgabe 3: $\mathbb{F}_4 = \mathbb{F}_{2^2}$}
+$p = 2$, $n = 2$; $m = x^2 + x + 1$ (irreduzibel über $\Z_2$).
+Elemente: $\{0, 1, x, x + 1\}$.\\
+\textbf{Plus}: koeffizientenweise mod 2 ($x + x = 2x = 0$).\\
+\textbf{Mal}: mod $m$ gilt $x^2 = -x - 1 = x + 1$, also
+\begin{align*}
+x \cdot x &= x^2 \Mod m = x + 1\\
+x(x+1) &= x^2 + x \Mod m = 1\\
+(x+1)^2 &= x^2 + 2x + 1 = x^2 + 1 \Mod m = x
+\end{align*}
+\renewcommand*{\arraystretch}{1.05}
+\setlength{\tabcolsep}{1pt}
+\begin{center}
+\begin{tabular}{@{}c|cccc@{}}
+$+$ & $0$ & $1$ & $x$ & $x{+}1$ \\ \hline
+$0$ & $0$ & $1$ & $x$ & $x{+}1$ \\
+$1$ & $1$ & $0$ & $x{+}1$ & $x$ \\
+$x$ & $x$ & $x{+}1$ & $0$ & $1$ \\
+$x{+}1$ & $x{+}1$ & $x$ & $1$ & $0$ \\
+\end{tabular}\hspace{3pt}
+\begin{tabular}{@{}c|ccc@{}}
+$\cdot$ & $1$ & $x$ & $x{+}1$ \\ \hline
+$1$ & $1$ & $x$ & $x{+}1$ \\
+$x$ & $x$ & $x{+}1$ & $1$ \\
+$x{+}1$ & $x{+}1$ & $1$ & $x$ \\
+\end{tabular}
+\end{center}
+$\mathbb{F}_4 \neq \Z_4$: in $\Z_4$ ist $2 \cdot 2 = 0$.
+\end{subbox}
+
+\subsection{Reed-Solomon-Code}
+
+\begin{mainbox}{Reed-Solomon: Idee}
+Fehlerkorrigierender Code über einem Galoisfeld (CDs, QR-Codes,
+Satelliten, RAID).
+\begin{itemize}
+    \item Nachricht $(a_{k-1}, \ldots, a_0)$ der Länge $k$ $\to$
+          Polynom $p(x)$ vom Grad $k - 1$
+    \item \textbf{Codieren}: $p$ an vielen Stellen auswerten, z.B.\
+          $p(g^j)$ für alle Potenzen eines Generators $g$
+    \item Bis zu $t$ Fehler: $k + 2t$ Werte senden
+\end{itemize}
+\textbf{Decodieren (Berlekamp-Welch):}
+\begin{enumerate}
+    \item \textbf{Fehlerpolynom} $e(x) = x^t + \ldots + e_0$ ansetzen:
+          Nullstellen genau an den Fehlerstellen
+    \item $p \cdot e$ hat Grad $k - 1 + t$, Koeffizienten unbekannt
+    \item Für jede Stelle $x_i$ mit Empfangswert $y_i$ gilt
+          $$p(x_i) \cdot e(x_i) = y_i \cdot e(x_i)$$
+          (bei Fehler: beide Seiten $0$)
+    \item Lineares Gleichungssystem mod $p$ lösen
+    \item $p = (p \cdot e) \Div e$
+\end{enumerate}
+\end{mainbox}
+
+\begin{subbox}{Beispiel: $\mathbb{F}_7$, $g = 3$, max.\ 2 Fehler}
+Nachricht $(2, 3)$ $\to$ $p(x) = 2x + 3$.\\
+Stellen $g^5, \ldots, g^0 = 5, 4, 6, 2, 3, 1$:
+\begin{align*}
+\text{Code} &= (p(5), p(4), p(6), p(2), p(3), p(1))\\
+&= (6, 4, 1, 0, 2, 5)
+\end{align*}
+Empfangen: $(\mathbf{5}, 4, 1, 0, \mathbf{1}, 5)$.\\
+Ansatz $e(x) = x^2 + e_1 x + e_0$,
+$p \cdot e = a_3 x^3 + a_2 x^2 + a_1 x + a_0$:
+\begin{align*}
+x = 5:\ & a_3 5^3 + a_2 5^2 + a_1 5 + a_0\\
+        &= 5 \cdot (5^2 + 5 e_1 + e_0) \quad \text{usw.}
+\end{align*}
+Umgestellt mod 7 ($a_3, a_2, a_1, a_0, e_1, e_0 \mid$ rechts):
+\renewcommand*{\arraystretch}{1.0}
+\setlength{\tabcolsep}{3pt}
+\begin{center}
+\begin{tabular}{@{}cccccc|c@{}}
+6 & 4 & 5 & 1 & 3 & 2 & 6 \\
+1 & 2 & 4 & 1 & 5 & 3 & 1 \\
+6 & 1 & 6 & 1 & 1 & 6 & 1 \\
+1 & 4 & 2 & 1 & 0 & 0 & 0 \\
+6 & 2 & 3 & 1 & 4 & 6 & 2 \\
+1 & 1 & 1 & 1 & 2 & 2 & 5 \\
+\end{tabular}
+\end{center}
+Lösung: $a_3 = 2, a_2 = 1, a_1 = 6, a_0 = 3, e_1 = 6, e_0 = 1$
+\begin{align*}
+p \cdot e &= 2x^3 + x^2 + 6x + 3\\
+e &= x^2 + 6x + 1\\
+p &= (2x^3 + x^2 + 6x + 3) \Div e = \mathbf{2x + 3}
+\end{align*}
+$\Rightarrow$ Nachricht $(2, 3)$ \checkmark. Nullstellen von $e$:
+$x = 5$, $x = 3$ = genau die Fehlerstellen.
+\end{subbox}
+
+\begin{subbox}{Denkprozess: Zeile aufstellen}
+Stelle $x_i$, Empfangswert $y_i$:
+$$a_3 x_i^3 + a_2 x_i^2 + a_1 x_i + a_0 - y_i x_i e_1 - y_i e_0
+= y_i x_i^2$$
+Alle Potenzen und Produkte mod 7 reduzieren, negative Koeff.\ $+7$.
+Z.B.\ $x_i = 5$, $y_i = 5$: $125 \to 6$, $25 \to 4$, $-25 \to 3$,
+$-5 \to 2$, rechts $125 \to 6$.
+\end{subbox}
+
+\subsection{Häufige Fehler \& Zusammenfassung}
+
+\begin{subbox}{Häufige Fehler \& Tipps}
+\begin{itemize}
+    \item $\mathbb{F}_{p^n}$ ist \textbf{nicht} $\Z_{p^n}$ (z.B.\
+          $\Z_4$ ist kein Körper).
+    \item Polynom-Koeffizienten immer mod $p$ rechnen
+          (in $\mathbb{F}_2$: $1 + 1 = 0$, $-1 = 1$).
+    \item Modulus $m$ muss \textbf{irreduzibel} sein und \textbf{Grad
+          $n$} haben, sonst fehlen Inverse.
+    \item Polynomdivision: Rest hat Grad $<$ Grad$(m)$;
+          Probe $p = Q \cdot m + R$.
+    \item Reed-Solomon: Unbekannte von $e$ auf die linke Seite bringen
+          (Vorzeichen!), dann mod 7 reduzieren.
+\end{itemize}
+\end{subbox}
+
+\begin{subbox}{Zusammenfassung}
+\begin{itemize}
+    \item Körper: $(G, *)$ und $(G \setminus \{n\}, \circ)$
+          kommutative Gruppen + Distributivgesetz
+    \item Endliche Körper: genau $\mathbb{F}_{p^n}$ (Galois), je einer
+          pro Primzahlpotenz
+    \item $\mathbb{F}_p = \Z_p$; $\mathbb{F}_{p^n}$ = Polynome vom Grad
+          $< n$ über $\Z_p$ mod irreduziblem $m$ vom Grad $n$
+    \item Reed-Solomon: Nachricht = Polynom, Code = Werte;
+          Decodieren via Fehlerpolynom $e$ und $(p e) \Div e$
+\end{itemize}
+\end{subbox}
+
+% ============================================================================
 % TIPS FOR AVOIDING OVERFULL BOXES
 % ============================================================================
 %

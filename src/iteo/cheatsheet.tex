@@ -5808,6 +5808,348 @@ verpackt Apps als Images und verteilt sie.
 \end{subbox}
 
 % ============================================================================
+% SECTION: MODERNE FILESYSTEME
+% ============================================================================
+\section{Moderne Filesysteme}
+
+\subsection{Anforderungen \& Volumes}
+
+\begin{mainbox}{Anforderungen an ein modernes FS}
+Am Beispiel \textbf{ZFS} (Sun/Oracle):
+\begin{itemize}
+    \item grosse Adressierbarkeit
+    \item eingebauter \textbf{Volume Manager}
+    \item umfangreiche Funktionalität
+    \item \textbf{immer konsistent} und integer: \textbf{kein fsck} (file
+          system check) nach Absturz nötig
+    \item erkennt \textbf{silent corruption}
+\end{itemize}
+Vorgänger: DOS/\textbf{FAT} (Datei = Kette von Blöcken, Verkettung in der
+FAT) $\to$ NTFS $\to$ \textbf{UFS} (Unix FS, Datei startet als
+\textbf{i-Node}) $\to$ viele mehr.
+\end{mainbox}
+
+\begin{mainbox}{Volumes vs.\ Pooled Storage}
+\textbf{Volume}: fasst verteilte Speicherblöcke zu einer logischen Einheit
+zusammen, wird ins FS \textbf{gemounted}, ist eigenständig verwaltbar
+(resize, move, snapshot); auch Redundanz (RAID 0/1) möglich.\\[2pt]
+\textbf{Traditionell:} je FS ein Volume, je Volume eigene Disks.\\
+\textbf{ZFS:} alle Disks bilden einen \textbf{Storage Pool}; viele ZFS-
+Filesysteme (Datasets) teilen sich den Pool. Neue Disk $\to$ Pool sofort
+grösser.
+\end{mainbox}
+
+\begin{mainbox}{I/O-Stack: FS/Volume vs.\ ZFS}
+\textbf{Traditionell} (Block Device Interface):
+\begin{itemize}
+    \item FS $\to$ Volume: ``write this block, then that block''; Stromausfall
+          = inkonsistent auf Disk; Workaround Journaling (langsam, komplex)
+    \item Volume $\to$ Disk: jeden Block sofort auf jede Disk (Mirror sync);
+          Stromausfall = Resync; synchron, langsam
+\end{itemize}
+\textbf{ZFS} (neu, 3 Schichten):
+\begin{itemize}
+    \item \textbf{ZPL} (ZFS POSIX Layer): \textbf{objektbasierte
+          Transaktionen} (``make these 7 changes to these 3 objects''),
+          atomar (alles oder nichts)
+    \item \textbf{DMU} (Data Management Unit): \textbf{Transaction Group
+          Commit}, atomar für die ganze Gruppe, immer konsistent auf Disk,
+          \textbf{kein Journal} nötig
+    \item \textbf{SPA} (Storage Pool Allocator): \textbf{Transaction Group
+          Batch I/O}: I/O frei planen und bündeln, kein Resync bei
+          Stromausfall, volle Plattengeschwindigkeit
+\end{itemize}
+\end{mainbox}
+
+\subsection{ZFS-Struktur}
+
+\begin{mainbox}{Baum aus Block Pointern}
+\textbf{Uberblock} (Wurzel) $\to$ innere Knoten mit \textbf{Block Pointern}
+$\to$ \textbf{Blätter enthalten nur Daten}.\\[2pt]
+ZFS ist ein \textbf{Merkle Tree} (Hash-Baum): jeder Elternknoten speichert
+die \textbf{Hashes seiner Kinder}.
+\begin{itemize}
+    \item Hash 0-0, 0-1 = Hashes der Datenblöcke L1, L2
+    \item Hash 0 = Hash der Verkettung von Hash 0-0 und 0-1
+    \item Verifikation eines Knotens in $O(\log n)$
+    \item Merkle-Signaturschema: ein Public Key für $2^n$ Signaturen
+\end{itemize}
+Vergleich UFS: i-Node mit direkten und (mehrfach) indirekten Pointern.
+\end{mainbox}
+
+\begin{mainbox}{Block Pointer (\texttt{blkptr\_t})}
+\textbf{128-Byte}-Struktur, um Datenblöcke physisch zu
+\textbf{finden}, zu \textbf{prüfen} und zu \textbf{beschreiben}:
+\begin{itemize}
+    \item bis zu 3 \textbf{DVAs} (Data Virtual Address = vdev + Offset,
+          entspricht der Blocknummer anderer FS), zeigen auf ``ditto
+          blocks'' (identische Kopien)
+    \item \textbf{eine Checksumme} über die Daten
+\end{itemize}
+Anzahl Kopien: \textbf{1} DVA für Daten, \textbf{2} für FS-Metadaten
+(immer gespiegelt), \textbf{3} für globale Pool-Metadaten.
+\end{mainbox}
+
+\subsection{Konsistenz: CoW \& RoW}
+
+\begin{mainbox}{Konsistenz herstellen}
+\begin{itemize}
+    \item \textbf{fsck/chkdsk}: prüft nach Absturz Files/Blöcke (Block weder
+          zugeordnet noch frei, doppelt frei, zwei Files zugeordnet); bei
+          grossen Volumes Minuten bis $>$ 72\,h: \textbf{Unsicherheit oder
+          Pause}
+    \item Korruption \textbf{sofort} erkennen, nicht erst beim Lesen
+          $\to$ zusätzliche Strukturen (\textbf{Hashes})
+    \item \textbf{CoW/RoW}: jederzeit konsistent
+\end{itemize}
+\end{mainbox}
+
+\begin{mainbox}{CoW vs.\ RoW}
+\textbf{CoW (Copy on Write):} alte Daten in einen \textbf{neuen} Block
+\textbf{kopieren}, dann den \textbf{alten} Block mit den neuen Daten
+überschreiben. Kopie bleibt (Snapshot) oder wird nach Anpassung der
+Verkettung freigegeben.\\[2pt]
+\textbf{RoW (Redirect on Write):} neue Daten direkt in einen
+\textbf{neuen} Block schreiben (umleiten); der Originalblock behält die
+alten Daten und darf erst nach Anpassung der Verkettung überschrieben
+werden.\\[2pt]
+\textbf{ZFS ``CoW'' ist eher RoW}: Blöcke mit aktiven Daten werden
+\textbf{nie überschrieben}. Synchrone Writes: Absichten zuerst ins
+\textbf{ZIL} (ZFS Intent Log).
+\end{mainbox}
+
+\begin{subbox}{ZFS-Schreibvorgang in 4 Schritten}
+\begin{enumerate}
+    \item Ausgangsbaum (Uberblock $\to$ Pointer $\to$ Daten)
+    \item geänderte Datenblöcke \textbf{neu} schreiben
+    \item darüberliegende Pointer-Blöcke \textbf{neu} schreiben (bis zur
+          Wurzel)
+    \item \textbf{Uberblock atomar} umschreiben $\Rightarrow$ neuer Baum
+          gültig
+\end{enumerate}
+Absturz vor Schritt 4: alter Baum noch intakt $\Rightarrow$ immer
+konsistent, kein fsck.
+\end{subbox}
+
+\subsection{Snapshots}
+
+\begin{mainbox}{Snapshots in ZFS}
+Bonus von CoW/RoW: \textbf{konstante Snapshots} sehr einfach (vgl.\ 7.5).
+Datenblöcke werden nie überschrieben; alte (``freed'') Blöcke bleiben vom
+Snapshot referenziert.\\
+\textbf{Beispiel:} File a = Blöcke A, B, C. C wird geändert $\to$ neuer
+Block C$'$. Aktives FS: a = A, B, C$'$; Snapshot: a = A, B, C.
+\end{mainbox}
+
+\begin{mainbox}{Snapshot $\neq$ Backup}
+Snapshots eignen sich gut zum \textbf{Restore} (älteren Zustand schnell
+herstellen), sind aber \textbf{kein Backup}: sie liegen auf demselben
+Pool/denselben Disks.\\
+Backup = Daten auf anderem Volume/Disk/Medium, nach \textbf{3-2-1-Regel}:
+\textbf{3} Kopien auf \textbf{2} verschiedenen Medien, davon \textbf{1}
+offline.
+\end{mainbox}
+
+\subsection{RAID, Self-Healing \& Erasure Code}
+
+\begin{mainbox}{Mirroring: traditionell vs.\ ZFS}
+\textbf{Traditionell (ohne Hashes):} silent corruption bleibt
+\textbf{unbemerkt}, kaputte Daten werden weiterverwendet; Lesen
+inkonsistent (zufällig mal Disk 1, mal Disk 2).\\[2pt]
+\textbf{Selbstheilendes ZFS:} Hash im Block Pointer passt nicht
+$\to$ Korruption \textbf{sofort erkannt}; ZFS liest die gute Kopie vom
+Spiegel, liefert korrekte Daten und \textbf{repariert} den defekten Block
+automatisch.
+\end{mainbox}
+
+\begin{mainbox}{RAID write hole \& RAID-Z}
+\textbf{RAID 4/5 write hole:} Störung (z.B.\ Stromausfall) zwischen dem
+Schreiben von Daten und Parity $\to$ Parity passt nicht mehr
+$\to$ silent data corruption, evtl.\ erst beim Recovery bemerkt.\\[2pt]
+\textbf{RAID-Z} (RAID in ZFS; RAID-Level siehe 7.3):
+\begin{itemize}
+    \item variable Blockgrösse 512\,B -- 128\,KB (jeder Write ein ganzer
+          Stripe $\to$ kein write hole)
+    \item erkennt silent data corruption; checksummengetriebene
+          kombinatorische Rekonstruktion
+    \item Parity über alle Disks gestriped
+\end{itemize}
+\renewcommand*{\arraystretch}{1.05}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}llcc@{}}
+ & & \textbf{Parity} & \textbf{Ausfälle} \\
+\textbf{RAID-Z1} & $\approx$ RAID 5 & 1 & 1 \\
+\textbf{RAID-Z2} & $\approx$ RAID 6 & 2 & 2 \\
+\textbf{RAID-Z3} & ``RAID 7'' & 3 & 3 \\
+\end{tabular}
+\end{mainbox}
+
+\begin{mainbox}{Erasure Code}
+Kodiert $k$ \textbf{Data}-Disks in $m$ \textbf{Coding}-Disks; fallen bis
+zu $m$ Disks aus, werden ihre Daten rekonstruiert.
+\textbf{Verallgemeinerung von RAID 5/6} auf beliebige Anzahl Disks und
+Level (Forward Error Correction, z.B.\ Reed-Solomon).\\[2pt]
+\textbf{Striping-Layout:} pro Stripe $k$ Daten- + $m$ Coding-Blöcke auf
+$n$ Disks. Startpunkt und Verteilung beliebig, solange ein Stripe keine
+Disk \textbf{mehrfach} nutzt ($k + m \leq n$). Beispiel: $n = 4$ oder
+$n = 8$, je $k = 3$, $m = 1$.
+\end{mainbox}
+
+\begin{subbox}{Erasure Coding im Objektspeicher (Artikel)}
+Objektspeicher: flache Hierarchie, Zugriff per HTTP (put/get) über ID;
+Grid aus vielen Knoten, evtl.\ über Standorte verteilt; \textbf{keine
+separate Replikations-/Backup-Infrastruktur} nötig.
+\begin{itemize}
+    \item \textbf{Bitspread:} Objekt auf z.B.\ 18 Disks + ECC; 5 dürfen
+          ausfallen, Nutzkapazität $13/18 \approx 72\,\%$
+    \item \textbf{Geospread:} über Standorte; \textbf{6/2}-Code = 6 Disks,
+          2 dürfen ausfallen. Auf 3 Standorte: \textbf{18/6}, ganzer
+          Standort darf ausfallen
+\end{itemize}
+\textbf{Merksatz:} ein Laufwerk hat max.\ \emph{einen} Block eines
+Objekts; ein Knoten nie mehr Blöcke, als das Objekt verlieren darf.\\
+Vorteile: Rebuild mit \emph{allen} Disks (RAID: 8-TB-Disk dauert Tage);
+1 Lesefehler pro $10^{15}$ Bit $\Rightarrow$ 1\,PB ($8 \cdot 10^{15}$
+Bit) $\approx$ 8 Fehler, auch mit RAID 5/6; EC: Haltbarkeit
+``15 Neunen''. Nachteil: rechenintensiv (z.T.\ auf GPUs).
+\end{subbox}
+
+\subsection{Eigenschaften \& Skalierbarkeit}
+
+\begin{mainbox}{Das moderne Filesystem kann \ldots}
+\begin{itemize}
+    \item alle \textbf{Fehlerklassen}: Bit rot, Phantom Writes,
+          Misdirected Reads/Writes, administrative Fehler
+    \item \textbf{Disk Scrubbing} (Folie: ``niemand kann gelöschte Daten lesen''; \texttt{zpool scrub} prüft alle Checksummen)
+    \item \textbf{Resilvering} (Daten vor Gebrauch neu aufbauen; korrekter
+          als ``selbstheilend'')
+    \item Real-time Remote Replication (\texttt{zfs send/receive})
+    \item Encryption, \textbf{Deduplication}, Compression, \ldots
+\end{itemize}
+\end{mainbox}
+
+\begin{mainbox}{ZFS-Eckdaten}
+\renewcommand*{\arraystretch}{1.05}
+\setlength{\tabcolsep}{2pt}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}X l@{}}
+Wortlänge & \textbf{128 Bit} \\
+Volume Manager & integriert \\
+Max.\ Grösse FS / Datei & 16\,EiB $= 2^{64}$\,B \\
+Max.\ Grösse Pool & $2^{128}$\,B $\approx 3{,}4 \cdot 10^{38}$\,B \\
+Max.\ Dateien pro FS / Verzeichnis & $2^{48}$ \\
+Max.\ Geräte, FS pro Pool, Pools & je $2^{64}$ \\
+\end{tabularx}\\[2pt]
+Pool $= 3 \cdot 10^{23}$\,PiB (Folie: ``256 Quadrillionen ZB'',
+1\,ZB = $10^9$\,TB). Übersteigt jede irdische Kapazität: ``Man könnte
+einen 128-Bit-Pool nicht füllen, ohne die Ozeane zu verdampfen''
+(Bonwick): Energie pro Bit (Quantenmechanik).\\
+Weitere: Endian-neutral, POSIX-kompatibel, fast alles im Betrieb
+administrierbar; Linux, Solaris, BSD.
+\end{mainbox}
+
+\subsection{ZFS in der Praxis (Übung)}
+
+\begin{subbox}{Pool \& Datasets}
+\begin{itemize}
+    \item Pool aus Disk: \texttt{zpool create mypool vdb}
+    \item Zustand/Grösse: \texttt{zpool status}, \texttt{zpool list}
+    \item \texttt{zpool attach mypool vdb vdc}: vdc wird \textbf{Spiegel}
+          von vdb (Kapazität bleibt gleich)
+    \item \texttt{zpool detach}: Disk aus dem Spiegel nehmen (Daten
+          bleiben)
+    \item \texttt{zpool add mypool vdb}: Disk als \textbf{Stripe}
+          (Kapazität addiert, keine Redundanz)
+    \item Dataset: \texttt{zfs create mypool/home}, gemountet unter
+          \texttt{/mypool/home}
+    \item eigener Mountpoint:\\
+          \texttt{zfs create -o mountpoint=/data mypool/data}
+    \item \texttt{zfs list -r mypool}, \texttt{zfs get all mypool}
+\end{itemize}
+\end{subbox}
+
+\begin{subbox}{Properties}
+\textbf{quota}=100M: Obergrenze für Dataset \textbf{inkl.\ Kinder}
+(alle Homes teilen sich 100M); pro Kind: eigene Quota setzen.\\
+\textbf{reservation}=50M: garantierter Platz, fehlt allen anderen
+Datasets im verfügbaren Platz.\\
+\textbf{dedup}=on: doppelte Blöcke nur einmal speichern (2 gleiche
+100-MB-Files $\approx$ 100\,MB).\\
+\textbf{compression}=on: z.B.\ 100\,MB Nullen belegen fast nichts.\\
+\textbf{copies}: mehrere Kopien pro Block; \textbf{checksum}: Algorithmus.\\
+\textbf{sharenfs}=on / \texttt{rw=@IP}: Dataset per NFS freigeben (ohne
+Kerberos unsicher, besser NFSv4 + Kerberos).
+\end{subbox}
+
+\begin{subbox}{Snapshots \& weitere Befehle}
+\texttt{zfs snapshot mypool/data@Snapshot1}\\
+Zugriff ohne Rollback: versteckter Ordner
+\texttt{/data/.zfs/snapshot/Snapshot1/}\\
+\texttt{zfs rollback}: Dataset auf Snapshot zurücksetzen\\
+\texttt{zfs send / receive}: Dataset/Snapshot als Stream übertragen
+(Replikation, Backup)\\
+\texttt{zfs diff}: Änderungen zwischen Snapshots\\
+\texttt{zfs clone}: beschreibbare Kopie eines Snapshots\\
+\texttt{zfs allow / unallow}: Admin-Rechte an Benutzer delegieren
+\end{subbox}
+
+\subsection{Buffer Cache}
+
+\begin{mainbox}{Buffer Cache (Unix)}
+Kern hält Disk-Blöcke in Buffern. Buffer stehen in \textbf{Hash Queues}
+(Buffernummer = Hash aus Block- und Device-Nummer) und, wenn gerade
+unbenutzt, zusätzlich in der \textbf{freien Liste}.\\[2pt]
+\textbf{5 Szenarien} beim Zugriff auf einen Block:
+\begin{enumerate}
+    \item \textbf{im Cache, frei}: direkt verwenden
+    \item \textbf{im Cache, besetzt}: Prozess schläft, bis frei
+    \item \textbf{nicht im Cache}, freie Liste nicht leer: ersten freien
+          Buffer nehmen, Block von Disk lesen (währenddessen nicht in der
+          freien Liste)
+    \item \textbf{nicht im Cache}, freie Liste hat \textbf{delayed write}
+          Buffer: diese zuerst auf Disk schreiben (aus freier Liste
+          entfernt), nächsten freien Buffer nehmen
+    \item \textbf{nicht im Cache}, freie Liste \textbf{leer}: Prozess
+          schläft, bis ein Buffer frei wird
+\end{enumerate}
+\end{mainbox}
+
+\subsection{Lernkontrolle \& Zusammenfassung}
+
+\begin{subbox}{Lernkontrolle: Kurzantworten}
+\textbf{1.} Disks bilden einen \textbf{Storage Pool}, darauf beliebig
+viele Datasets (FS) ohne eigene Volumes. \textbf{2.} I/O-Stack ZPL $\to$
+DMU $\to$ SPA: Transaktionen statt Blockschreiben, kein Journal, kein
+Resync. \textbf{3.} Merkle-Baum: Uberblock $\to$ Block Pointer $\to$
+Daten. \textbf{4.} Block Pointer: bis 3 DVAs (vdev + Offset) +
+Checksumme. \textbf{5.} CoW kopiert alt und überschreibt; RoW schreibt
+neu woanders hin. \textbf{6.} Snapshot: eingefrorener Baum, referenziert
+alte Blöcke. \textbf{7.} $k$ Daten + $m$ Coding, $m$ Ausfälle tragbar.
+\textbf{8.} Snapshot ist \textbf{kein Backup} (gleiches Medium).
+\end{subbox}
+
+\begin{subbox}{Häufige Fehler \& Tipps}
+\begin{itemize}
+    \item CoW $\neq$ RoW: bei CoW wird der \emph{alte} Block
+          überschrieben, bei RoW nie. ZFS macht eigentlich RoW.
+    \item Snapshot $\neq$ Backup (3-2-1-Regel).
+    \item \texttt{zpool attach} = Spiegel, \texttt{zpool add} = Stripe.
+    \item \textbf{quota} begrenzt (inkl.\ Kinder), \textbf{reservation}
+          garantiert.
+    \item Block Pointer hat \emph{eine} Checksumme, aber bis zu
+          \emph{drei} DVAs.
+    \item RAID-Z1/Z2/Z3 $\approx$ RAID 5/6/``7'': 1/2/3 Parity.
+\end{itemize}
+\end{subbox}
+
+\begin{subbox}{Zusammenfassung}
+ZFS: Pooled Storage statt Volumes, Merkle-Baum mit Checksummen im Block
+Pointer, RoW (``CoW'') $\Rightarrow$ immer konsistent, kein fsck, billige
+Snapshots; Self-Healing über Spiegel/RAID-Z (kein write hole); Erasure
+Code = RAID 5/6 verallgemeinert ($k + m$); 128 Bit $\Rightarrow$
+praktisch unbegrenzt.
+\end{subbox}
+
+% ============================================================================
 % TIPS FOR AVOIDING OVERFULL BOXES
 % ============================================================================
 %

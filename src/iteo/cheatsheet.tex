@@ -6150,6 +6150,309 @@ praktisch unbegrenzt.
 \end{subbox}
 
 % ============================================================================
+% SECTION: RESSOURCEN, ANGEBOT UND MANAGEMENT IM DC
+% ============================================================================
+\section{Ressourcen, Angebot \& Management im DC}
+
+\subsection{Cloud-Angebote: IaaS, PaaS, SaaS}
+
+\begin{mainbox}{Wer verwaltet welche Schicht?}
+\renewcommand*{\arraystretch}{1.05}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lcccc@{}}
+\textbf{Schicht} & \textbf{Lokal} & \textbf{IaaS} & \textbf{PaaS} & \textbf{SaaS} \\
+\midrule
+Applications & K & K & K & \textbf{P} \\
+Data & K & K & K & \textbf{P} \\
+\midrule
+Runtime & K & K & \textbf{P} & \textbf{P} \\
+Middleware & K & K & \textbf{P} & \textbf{P} \\
+O/S & K & K & \textbf{P} & \textbf{P} \\
+\midrule
+Virtualization & K & \textbf{P} & \textbf{P} & \textbf{P} \\
+Servers & K & \textbf{P} & \textbf{P} & \textbf{P} \\
+Storage & K & \textbf{P} & \textbf{P} & \textbf{P} \\
+Networking & K & \textbf{P} & \textbf{P} & \textbf{P} \\
+\end{tabular}\\[2pt]
+K = Kunde, \textbf{P} = Provider. Lokal = \textbf{Packaged Software}:
+alles lokal auf separater HW.\\
+Aufteilung geregelt durch \textbf{SLA, Rechte, Interface}.
+\end{mainbox}
+
+\begin{mainbox}{IaaS -- Infrastructure as a Service}
+Kunde nutzt physische \textbf{Server, Storage, Netzwerke} und/oder die
+\textbf{Virtualisierungs\-umgebung} des Anbieters. \textbf{OS bis Anwendung}
+in Verantwortung des Kunden.\\
+\textbf{Bsp.:} Amazon EC2 (Elastic Compute Cloud), Rackspace, VMware,
+Google Cloud Storage; Hoster wie Swisscom, Green, Hostpoint
+\end{mainbox}
+
+\begin{mainbox}{PaaS -- Platform as a Service}
+Kunde nutzt \textbf{fertige Server} des Providers und ist nur für
+\textbf{Applikation und Daten} verantwortlich.
+\begin{itemize}
+    \item Provider betreut OS + Updates, Netzwerk, Storage
+    \item inkl.\ Middleware und Runtimes (SW-Verteilung, Antivirus,
+          .NET-Framework, Messaging, \ldots)
+    \item oft Backup der gesamten Server durch Provider möglich
+    \item z.T.\ fertige RZs als Building Block
+\end{itemize}
+\textbf{Bsp.:} Google App Engine, Force.com, MS Azure, Amazon AWS, VMware
+Cloud Foundry
+\end{mainbox}
+
+\begin{mainbox}{SaaS -- Software as a Service}
+Nutzen von \textbf{Software/Diensten via Internet} (oft Branchenlösungen),
+meist im Webbrowser.
+\begin{itemize}
+    \item Kunde konzentriert sich auf sein \textbf{Kerngeschäft}
+    \item Provider managt HW, SW, Servicezeiten, internes Backup
+          (\textbf{eigenes lokales Backup} evtl.\ separat erstellen)
+    \item Integration in eigene Prozesse je nach Schnittstelle
+    \item Lizenzkosten variabel aufteilbar
+\end{itemize}
+\textbf{Bsp.:} Office 365, Google-Dienste, Zoom, Salesforce
+\end{mainbox}
+
+\subsection{FaaS \& XaaS}
+
+\begin{mainbox}{FaaS -- Function as a Service}
+Einzelne \textbf{Funktionen} in der Cloud, aus eigenen Programmen
+aufrufbar (viele Sprachen): Eingabe $\to$ Resultat.
+\begin{itemize}
+    \item \textbf{serverless}: keine eigenen definierten Server, Provider
+          macht alles; Infrastruktur bleibt verborgen
+    \item \textbf{eventgesteuert} (reaktiv): Trigger $\to$ Event $\to$
+          Aufruf; keine laufenden Prozesse
+    \item \textbf{zustandslos}: Persistenz nur über angebundene DB oder
+          Dateisystem
+    \item sehr gut \textbf{skalierbar}, stark parallelisierbar
+    \item \textbf{sekundengenaue} Abrechnung nach Rechenleistung und
+          Speicher; ungenutzt = keine Kosten
+\end{itemize}
+\textbf{Anbieter:} AWS Lambda, Google Cloud (Run) Functions, Azure
+Functions, IBM Cloud Functions, OpenFaaS (Open Source, auch lokal)
+\end{mainbox}
+
+\begin{subbox}{FaaS: Einsatztypen \& Beispiele}
+\textbf{Typen:} Web-Requests, Datei-Ereignisse, geplante Jobs/Tasks,
+Queue-Messages, manuell gestartete Tasks.\\
+\textbf{Verknüpfbar:} Web-Request schreibt in Queue, nächste Funktion
+liest die Queue und liefert weiteres Ergebnis.\\
+\textbf{Bsp.:} Wetterabfrage (Funktion des Standorts), Alexa-Anfrage,
+IoT-Daten, On-Demand-Bilderkennung.
+\end{subbox}
+
+\begin{mainbox}{FaaS vs.\ PaaS}
+\renewcommand*{\arraystretch}{1.05}
+\setlength{\tabcolsep}{3pt}
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+ & \textbf{FaaS} & \textbf{PaaS} \\
+\midrule
+Einheit & einzelner Funktionsaufruf & Prozess, bedient mehrere Requests \\
+Dauer & Millisekunden & wesentlich länger \\
+Kosten & nach Ausführungszeit & prozessabhängig \\
+Stärke & Skalierung, Parallelität & komplette Entwicklungs\-umgebung \\
+\end{tabularx}
+\end{mainbox}
+
+\begin{mainbox}{XaaS -- Everything as a Service}
+Provider bieten Dienste in allen Varianten an: von \textbf{bare metal}
+(reiner physischer Computer) bis \textbf{FaaS} oder \textbf{DBaaS}
+(Datenbanken).
+\begin{itemize}
+    \item Cloud Services sind per Definition \textbf{scalable}: für den
+          Benutzer praktisch unbeschränkt verfügbar
+    \item Nachfrage nur \textbf{beschränkt vorhersagbar}, Anforderungen
+          wechseln rasch (z.B.\ Corona-Pandemie)
+\end{itemize}
+\textbf{Folge für den Provider:} Ressourcen überwachen/optimieren,
+Plattformen überwachen, Services und Ressourcen verkaufen, Services managen
+(ITIL v3, siehe Kap.\ ITIL).
+\end{mainbox}
+
+\subsection{Ressourcen-Management \& DRM}
+
+\begin{mainbox}{Aufgaben Ressourcen-Mgmt.}
+\begin{enumerate}
+    \item aktuelle \textbf{Auslastung messen}
+    \item mit verfügbaren Ressourcen \textbf{vergleichen}
+    \item \textbf{Engpässe} erkennen, möglichst automatisch beheben
+    \item \textbf{Last verteilen} auf weniger ausgelastete Bereiche
+    \item \textbf{Ausfälle} erkennen und automatisch umgehen
+    \item Auslastung in die Zukunft \textbf{extrapolieren}
+    \item \textbf{Schnittstellen} zur Nutzungsauswertung bereitstellen
+\end{enumerate}
+\end{mainbox}
+
+\begin{mainbox}{DRM -- Distributed Resource Mgmt.}
+Mehrere Hosts bilden einen Cluster mit gemeinsamem \textbf{Resource Pool}
+(CPU, RAM, Disk, Netz); VMs werden \textbf{automatisch} auf die Hosts
+verteilt. Steuerung über \textbf{Policies}: zeitabhängig, lastabhängig,
+\ldots
+
+\vspace{3pt}
+{\centering
+\begin{tikzpicture}[font=\scriptsize, x=0.88cm,
+  b/.style={draw, minimum height=3.4mm, inner sep=1pt}]
+  \foreach \x/\n in {0/1,2/2,4/3}{
+    \node[b, minimum width=16mm, fill=black!10] at (\x,0) {ESXi-Host \n};
+  }
+  \node[b, minimum width=51.2mm, fill=maincolor!15] at (2,0.45) {Resource Pool};
+  \foreach \x in {-0.6,0,0.6,1.4,3.4,4,4.6}{
+    \node[b, minimum width=5mm] at (\x,0.95) {VM};
+  }
+  \draw[->, thick, maincolor] (1.7,0.95) -- node[above, inner sep=1.5pt] {vMotion} (3.1,0.95);
+\end{tikzpicture}\par}
+\vspace{2pt}
+\textbf{Bsp.:} VMware \textbf{DRS} (Distributed Resource Scheduler):
+verschiebt VMs per \textbf{vMotion} im laufenden Betrieb auf weniger
+ausgelastete Hosts.
+\end{mainbox}
+
+\subsection{Management-Plattformen}
+
+\begin{subbox}{Plattformen für virtuelle Umgebungen}
+VMware Cloud Foundation, VMware vSphere Foundation, Red Hat Cluster Suite,
+Microsoft Azure, Rackspace, Citrix Hypervisor (XenServer), Google Cloud
+Platform.\\
+\textbf{Hybrid Cloud:} eigene (private) Umgebung + Public Cloud gemeinsam
+betrieben, z.B.\ mit VMware \textbf{HCX}.
+\end{subbox}
+
+\begin{mainbox}{vCenter Operations Mgr.: Badges}
+Aktuelle Auslastung + Prognose auf einen Blick, für physische, virtuelle
+und Cloud-Umgebungen. Farben: \textbf{Grün} (ok) $\to$ Gelb $\to$ Orange
+$\to$ \textbf{Rot}; Unter-Badges ergeben das Haupt-Badge.
+\begin{itemize}
+    \item \textbf{Systemzustand} (Health): \emph{unmittelbare} Probleme,
+          Massnahmen nötig. Aus Arbeitslast, Anomalien, Fehlern
+    \item \textbf{Risiko} (Risk): \emph{künftige} Performance-Probleme.
+          Aus verbleibender Zeit, verbleibender Kapazität, Belastung
+    \item \textbf{Effizienz} (Efficiency): Leistung steigern oder Kosten
+          senken. Aus Überausstattung, Infrastrukturdichte
+\end{itemize}
+Viel Verschwendung + niedrige Dichte $\Rightarrow$ tiefer Effizienzwert.
+\end{mainbox}
+
+\begin{mainbox}{vCenter Operations Mgr.: 6 Aufgaben}
+\begin{enumerate}\raggedright
+    \item \textbf{Leistung optimieren:} Problem genau identifizieren;
+          Änderungsereignisse mit Zustand und Arbeitslast verknüpfen
+    \item \textbf{RAM-Engpässe eliminieren:} übermässige Konsolidierung
+          reduzieren (Ballooning!)
+    \item \textbf{Storage-Engpässe beseitigen:} Disk-E/A-Probleme bis zum
+          betroffenen Datenspeicher verfolgen
+    \item \textbf{Netzwerkprobleme lösen:} intelligente Analyse, meldet
+          nur \textbf{Anomalien}
+    \item \textbf{Künftige Risiken verwalten:} Kapazitäts- und
+          \textbf{Was-wäre-wenn}-Analysen (Zeit bis zum Engpass, wie viele
+          VMs passen noch?)
+    \item \textbf{Effizienz verbessern:} überdimensionierte VMs
+          verkleinern, VMs im Leerlauf abschalten
+\end{enumerate}
+\end{mainbox}
+
+\begin{subbox}{Warum reichen klassische Tools nicht?}
+Für \textbf{statische, physische} Umgebungen gebaut: viele allgemeine
+Alarme, kaum Einblick in Ursachen. Folge: VMs werden aus Sicherheit
+\textbf{überdimensioniert} $\to$ ineffiziente Nutzung, tiefe
+Konsolidierung, HA und SLAs schwer zu garantieren. (Quelle:
+VMware-Werbeschrift, 2013)
+\end{subbox}
+
+\subsection{Aufgaben der neuen IT \& SysAdmin}
+
+\begin{mainbox}{Aufgaben der ``neuen'' IT}
+ITIL und andere Frameworks auf den \textbf{Betrieb abbilden}, u.a.:
+\begin{itemize}
+    \item \textbf{Capacity Management:} Prozessor, RAM, Netzwerk, Speicher
+    \item \textbf{Ressourcen-Management:}
+    \begin{itemize}
+        \item IT-Staff, Skills, Stellvertretungen (Deputies)
+        \item Geld, Platz, Strom, Kühlung, Racks
+        \item Hersteller, Auftragnehmer, Supporter
+    \end{itemize}
+\end{itemize}
+\end{mainbox}
+
+\begin{mainbox}{SysAdmin: Rolle}
+\textbf{Systemadministratoren} planen, installieren, konfigurieren und
+pflegen die IT-Infrastruktur einer Organisation. Als \textbf{Operatoren}
+führen sie die manuellen Tätigkeiten des \textbf{täglichen Betriebs} aus.
+In grösseren Organisationen: ganzes Team.\\
+Alias: Admin, Netzwerkadministrator, Systemverwalter, Operator, Sysop,
+\ldots
+\end{mainbox}
+
+\begin{mainbox}{SysAdmin: Aufgaben \& Arbeitsfelder}
+\textbf{Aufgaben:}
+\begin{itemize}
+    \item Backups erstellen \textbf{und kontrollieren}
+    \item Störungen erkennen und beheben
+    \item Auslastung messen und planen
+    \item Komponenten einbauen, konfigurieren, testen, in Betrieb nehmen
+    \item Reports für Organisation/GL
+    \item Benutzerverwaltung und Support
+    \item Update/Upgrade/Sicherheit, Softwareverteilung
+\end{itemize}
+\textbf{Arbeitsfelder:} Helpdesk, Server- und Arbeitsplatz-HW, OS, DB-,
+Speichersysteme, Netzwerk, IT-Dienste (Mail, Web, DB),
+Überwachungssoftware.
+\end{mainbox}
+
+\begin{subbox}{SysAdmin: Anforderungsprofil}
+\textbf{Anforderungen:} Informatiklehre oder -studium, Zertifikate, meist
+mehrjährige Erfahrung; breites IT-Wissen (HW, Netzwerk, OS, DB, Mail,
+Kommunikation), RZ-Umfeld (Strom, Klima, ISP), Allgemeinbildung,
+analytisches/vernetztes Denken.\\[2pt]
+\textbf{Fähigkeiten:} ständige Weiterbildung, Verantwortungsbewusstsein,
+Risikoabschätzung, betriebswirtschaftliches Denken, Belastbarkeit,
+Teamorientierung (auch mit Herstellern/Lieferanten).
+\end{subbox}
+
+\begin{subbox}{SysAdmin in ITIL (eigene Zuordnung)}
+\renewcommand*{\arraystretch}{1.05}
+\setlength{\tabcolsep}{3pt}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\textbf{Aufgabe} & \textbf{ITIL} \\
+\midrule
+Störungen beheben & Incident / Problem Mgmt. \\
+Überwachung & Event Mgmt. \\
+Auslastung planen & Capacity Mgmt. \\
+Backup, Ausfallschutz & Availability / Continuity Mgmt. \\
+Updates, SW-Verteilung & Change / Release \& Deployment Mgmt. \\
+Benutzersupport & Service Desk, Request Fulfilment \\
+\end{tabularx}\\[2pt]
+Schwerpunkt: Phase \textbf{Service Operation}. Die Folien verweisen nur
+auf ITIL, ohne eigene Tabelle.
+\end{subbox}
+
+\subsection{Zusammenfassung}
+
+\begin{subbox}{Häufige Fehler \& Tipps}
+\begin{itemize}
+    \item \textbf{OS:} bei IaaS beim \emph{Kunden}, bei PaaS beim
+          \emph{Provider}.
+    \item \textbf{Daten:} bei PaaS noch beim Kunden. Bei SaaS laut Grafik
+          beim Provider; eigenes Backup trotzdem prüfen.
+    \item \textbf{Serverless} heisst nicht ``ohne Server'', sondern: der
+          Kunde sieht und verwaltet keine.
+    \item FaaS ist \textbf{zustandslos}: Zustand gehört in DB/Dateisystem.
+    \item Zustand = \emph{jetzt}, Risiko = \emph{Zukunft}, Effizienz =
+          \emph{Optimierung}.
+    \item \textbf{DRM} = Konzept, \textbf{DRS} = VMware-Produkt.
+\end{itemize}
+\end{subbox}
+
+\begin{subbox}{Merkregel}
+Kunde verwaltet \textbf{I}aaS: ab OS aufwärts $\to$ \textbf{P}aaS: App +
+Daten $\to$ \textbf{F}aaS: nur Funktions\-code $\to$ \textbf{S}aaS: nur
+nutzen. Je weiter rechts, desto weniger Aufwand, aber auch weniger
+Kontrolle.
+\end{subbox}
+
+% ============================================================================
 % TIPS FOR AVOIDING OVERFULL BOXES
 % ============================================================================
 %

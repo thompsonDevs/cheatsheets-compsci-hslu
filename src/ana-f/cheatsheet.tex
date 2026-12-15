@@ -2441,6 +2441,297 @@ Ungenaues $H$ bremst nur die Konvergenz; ungenaues $\nabla f$
 \end{subbox}
 
 % ============================================================================
+% SECTION: OPTIMIERUNG
+% ============================================================================
+\section{Optimierung}
+
+\subsection{Extremwertaufgaben mit einer Variablen}
+
+\begin{mainbox}{Absolutes Extremum auf $[a, b]$}
+Gesucht: grösster/kleinster Wert der \textbf{Zielfunktion} $y = f(x)$.
+\begin{enumerate}
+    \item relative Extrema im \textbf{Innern}: $f'(x_0) = 0$ und
+          $f''(x_0) < 0$ (Max.) bzw.\ $> 0$ (Min.)
+    \item Werte mit den \textbf{Randwerten} $f(a)$, $f(b)$ vergleichen
+\end{enumerate}
+Offenes Intervall: Extremum nur im Innern möglich.\\
+Randextrema haben i.A.\ \textbf{keine} waagrechte Tangente, $f' = 0$ findet
+sie nicht.
+\end{mainbox}
+
+\begin{subbox}{Beispiel Randextremum: Biegebalken}
+$y(x) = \frac{F}{2EI}\big(l x^2 - \frac{1}{3}x^3\big)$, $0 \le x \le l$
+(links eingespannt, Kraft $F$ am freien Ende)\\
+$y' = \frac{F}{2EI}(2lx - x^2) = 0$ $\Rightarrow$ $x_1 = 0$ (Min., $y = 0$),
+$x_2 = 2l$ (ausserhalb!).\\
+Max.\ am \textbf{Rand} $x = l$: $y_\text{max} = \frac{F l^3}{3EI}$.
+\end{subbox}
+
+\begin{subbox}{Beispiel: Rechteck im Quadrat}
+Quadratseite $a$, Rechteck parallel zu den Diagonalen, $x$ = Abschnitt auf der
+Quadratseite. Quadrat minus 4 Dreiecke:
+$$A(x) = a^2 - x^2 - (a - x)^2 = 2ax - 2x^2$$
+$A' = 2a - 4x = 0$ $\Rightarrow$ $x = \frac{a}{2}$, $A'' = -4 < 0$
+$\Rightarrow$ Max.\ $A = \frac{a^2}{2}$ (Quadrat, Ecken in den Seitenmitten).
+\end{subbox}
+
+\subsection{Freie Optimierung}
+
+\begin{mainbox}{Rezept: ohne Nebenbedingung}
+\begin{enumerate}
+    \item $\nabla f = \vec 0$ lösen $\Rightarrow$ kritische Punkte
+    \item Hesse-Matrix, $\Delta = f_{xx} f_{yy} - f_{xy}^2$ \emph{im Punkt}
+    \item $\Delta > 0$: Extremum ($f_{xx} < 0$ Max., $f_{xx} > 0$ Min.);
+          $\Delta < 0$: Sattel; $\Delta = 0$: keine Aussage
+\end{enumerate}
+Details: Kap.\ Partielle Ableitungen. System nicht von Hand lösbar
+$\Rightarrow$ Newton auf $\nabla f$ (voriges Kap.).
+\end{mainbox}
+
+\begin{subbox}{Beispiel: $f = y^3 + 3(x - 2)y - (x - 2)^3$}
+\begin{enumerate}
+    \item Substitution $u = x - 2$ ($f_x = f_u$):\\
+          $f_x = 3y - 3u^2 = 0$ $\Rightarrow$ $y = u^2$\\
+          $f_y = 3y^2 + 3u = 0$ $\Rightarrow$ $u^4 + u = 0$\\
+          $u(u^3 + 1) = 0$ $\Rightarrow$ $u \in \{0, -1\}$\\
+          Krit.\ Punkte $(x, y)$: $(2, 0)$ und $(1, 1)$
+    \item $f_{xx} = -6u$, $f_{yy} = 6y$, $f_{xy} = 3$
+    \item $(2, 0)$: $\Delta = 0 - 9 = -9 < 0$ $\Rightarrow$
+          \textbf{Sattel}, $f = 0$
+    \item $(1, 1)$: $\Delta = 36 - 9 = 27 > 0$, $f_{xx} = 6 > 0$
+          $\Rightarrow$ \textbf{rel.\ Minimum}, $f = -1$
+\end{enumerate}
+Nicht global: $f(2, y) = y^3 \to -\infty$ für $y \to -\infty$.
+\end{subbox}
+
+\subsection{Nebenbedingung: Einsetzen}
+
+\begin{mainbox}{Konventionelle Lösung (Einsetzen)}
+Gesucht: Extrema von $f(x, y)$ unter der \textbf{Neben-}
+(Kopplungs-)\textbf{bedingung} $\varphi(x, y) = 0$.
+\begin{enumerate}
+    \item $\varphi = 0$ nach einer Variablen auflösen: $y = y(x)$
+    \item einsetzen: $F(x) = f(x, y(x))$, nur noch \emph{eine} Variable
+    \item $F' = 0$, $F''$ prüfen, Randwerte beachten
+\end{enumerate}
+\textbf{Nur sinnvoll}, wenn $\varphi = 0$ (eindeutig) auflösbar ist und
+$F$ einfach bleibt. Sonst: \textbf{Lagrange}.
+\end{mainbox}
+
+\begin{subbox}{Beispiel: Balken aus Baumstamm}
+Stammradius $R$, Widerstandsmoment $W = \frac{1}{6} b h^2$ maximal, NB (Pythagoras)
+$b^2 + h^2 = 4R^2$. Geschickt nach $h^2$ auflösen:
+$$W(b) = \tfrac{1}{6}\, b\,(4R^2 - b^2), \quad 0 < b < 2R$$
+$W' = \frac{1}{6}(4R^2 - 3b^2) = 0$, $W'' = -b < 0$ $\Rightarrow$ Max.:
+\begin{align*}
+b &= \tfrac{2}{3}\sqrt{3}\,R \approx 1.155\,R\\
+h &= \sqrt 2\, b = \tfrac{2}{3}\sqrt{6}\,R \approx 1.633\,R\\
+W_\text{max} &= \tfrac{8}{27}\sqrt 3\, R^3 \approx 0.513\,R^3
+\end{align*}
+\end{subbox}
+
+\begin{subbox}{Trick: Wurzel vermeiden}
+$g \ge 0$: $\sqrt{g}$ bzw.\ $g^2$ hat die Extrema an denselben Stellen wie
+$g$. Also z.B.\ $d^2$ statt Abstand $d$, $A^2$ statt $A$ optimieren.
+\end{subbox}
+
+\subsection{Lagrange-Multiplikatoren}
+
+\begin{mainbox}{Lagrangesches Multiplikatorverfahren}
+$f(x, y)$ unter $\varphi(x, y) = 0$. \textbf{Hilfsfunktion:}
+$$\boxed{F(x, y, \lambda) = f(x, y) + \lambda\, \varphi(x, y)}$$
+Alle partiellen Ableitungen null setzen:
+\begin{align*}
+F_x &= f_x + \lambda\, \varphi_x = 0\\
+F_y &= f_y + \lambda\, \varphi_y = 0\\
+F_\lambda &= \varphi(x, y) = 0
+\end{align*}
+3 Gleichungen, 3 Unbekannte $x, y, \lambda$.\\
+$\lambda$ ist Hilfsgrösse $\Rightarrow$ \textbf{möglichst früh eliminieren}.\\
+Bedingung nur \textbf{notwendig}, nicht hinreichend: Max./Min.\ separat
+prüfen.
+\end{mainbox}
+
+\begin{mainbox}{Schlüsselidee: Gradienten parallel}
+$$\nabla f = -\lambda\, \nabla \varphi \quad (\nabla\varphi \neq \vec 0)$$
+\begin{center}
+\begin{tikzpicture}[scale=0.95, font=\scriptsize]
+  \draw[thick, maincolor] (0,0) circle (1);
+  \foreach \c in {-0.7,0,0.7}{
+    \draw[black!40] ({\c/2-0.95},{\c/2+0.95}) -- ({\c/2+0.95},{\c/2-0.95});
+  }
+  \draw[thick] (-0.1,1.514) -- (1.514,-0.1);
+  \draw[thick] (0.1,-1.514) -- (-1.514,0.1);
+  \fill (0.7071,0.7071) circle (1.3pt);
+  \fill (-0.7071,-0.7071) circle (1.3pt);
+  \draw[->, thick] (0.7071,0.7071) -- (1.2,1.2) node[right] {$\nabla f \parallel \nabla\varphi$};
+  \node[left] at (-0.75,-0.95) {Min.};
+  \node[right] at (0.85,0.65) {Max.};
+  \node[maincolor, right] at (1.0,-0.2) {$\varphi = 0$};
+  \node[black!60, left] at (-1.05,0.8) {$f = c$};
+\end{tikzpicture}
+\end{center}
+Im Extremum \textbf{berührt} die Höhenlinie $f = c$ die Kurve
+$\varphi = 0$. Würde sie schneiden, könnte man entlang $\varphi = 0$ zu
+grösserem $c$ weitergehen.\\
+Herleitung: $df = f_x dx + f_y dy = 0$ und $d\varphi = \varphi_x dx +
+\varphi_y dy = 0$ nichttrivial lösbar
+$$\Leftrightarrow\ \begin{vmatrix} f_x & f_y \\ \varphi_x & \varphi_y
+\end{vmatrix} = 0$$
+\end{mainbox}
+
+\begin{mainbox}{Allgemein: $n$ Variablen, $m$ Nebenbed.}
+$f(x_1, \ldots, x_n)$ mit $\varphi_i(x_1, \ldots, x_n) = 0$,
+$i = 1, \ldots, m$, $m < n$:
+$$F = f + \sum_{i=1}^{m} \lambda_i\, \varphi_i$$
+$F_{x_1} = \ldots = F_{x_n} = 0$, $F_{\lambda_1} = \ldots = F_{\lambda_m} = 0$:
+$n + m$ Gleichungen, $n + m$ Unbekannte. Pro Nebenbedingung \textbf{ein}
+$\lambda_i$.
+\end{mainbox}
+
+\begin{mainbox}{Max.\ oder Min.? (Zusatz)}
+\begin{itemize}
+    \item \textbf{Werte vergleichen:} ist $\varphi = 0$ geschlossen und
+          beschränkt (Kreis, Ellipse), existieren Max.\ \emph{und} Min.:
+          $f$ in allen Kandidaten berechnen
+    \item \textbf{Geometrie / Rand:} z.B.\ Fläche $= 0$ am Rand
+          $\Rightarrow$ einziger Kandidat innen ist Max.
+    \item \textbf{geränderte Hesse-Matrix} (2 Var., 1 NB):
+\end{itemize}
+$$\overline{D} = \begin{vmatrix} 0 & \varphi_x & \varphi_y \\
+\varphi_x & F_{xx} & F_{xy} \\ \varphi_y & F_{xy} & F_{yy} \end{vmatrix}
+\quad \begin{array}{@{}l@{}} > 0: \text{Max.} \\ < 0: \text{Min.} \end{array}$$
+\end{mainbox}
+
+\subsection{Beispiele zu Lagrange}
+
+\begin{subbox}{Folie: Rechteck im Kreis (Radius $r$)}
+Ecke $(x, y)$ im 1.\ Quadranten: $A = 4xy$,
+$\varphi = x^2 + y^2 - r^2 = 0$.\\
+\textbf{Lagrange:} $F = 4xy + \lambda(x^2 + y^2 - r^2)$
+\begin{align*}
+F_x &= 4y + 2\lambda x = 0 \ \Rightarrow\ \lambda = -\tfrac{2y}{x}\\
+F_y &= 4x + 2\lambda y = 0 \ \Rightarrow\ \lambda = -\tfrac{2x}{y}
+\end{align*}
+Gleichsetzen: $y^2 = x^2$ $\Rightarrow$ $y = x$ ($x, y > 0$).\\
+In NB: $2x^2 = r^2$ $\Rightarrow$ $x = y = \frac{r}{\sqrt 2}$:
+\textbf{Quadrat} mit Seite $\sqrt 2\, r$, $A_\text{max} = 2r^2$.\\[2pt]
+\textbf{Konventionell:} $A^2 = 16x^2(r^2 - x^2)$,
+$(A^2)' = 32 r^2 x - 64 x^3 = 0$ $\Rightarrow$ $x^2 = \frac{r^2}{2}$,
+dasselbe. Rand $x = 0$, $x = r$: $A = 0$ $\Rightarrow$ Max.
+\end{subbox}
+
+\begin{subbox}{A25: Rechteck in Ellipse}
+Halbachsen $a, b$: $A = 4xy$,\\
+$\varphi = b^2x^2 + a^2y^2 - a^2b^2 = 0$
+\begin{align*}
+F_x &= 4y + 2\lambda b^2 x = 0 \ \Rightarrow\ \lambda = -\tfrac{2y}{b^2 x}\\
+F_y &= 4x + 2\lambda a^2 y = 0 \ \Rightarrow\ \lambda = -\tfrac{2x}{a^2 y}
+\end{align*}
+$\Rightarrow a^2y^2 = b^2x^2$, in NB: $2b^2x^2 = a^2b^2$
+$$x = \tfrac{a}{\sqrt 2}, \quad y = \tfrac{b}{\sqrt 2}, \quad
+A_\text{max} = 2ab$$
+($a = b = r$: Rechteck im Kreis)
+\end{subbox}
+
+\begin{subbox}{A27: $z = x + y$ auf $x^2 + y^2 = 1$ (Skizze)}
+$F = x + y + \lambda(x^2 + y^2 - 1)$\\
+$1 + 2\lambda x = 0$, $1 + 2\lambda y = 0$ $\Rightarrow$ $x = y$
+$\Rightarrow$ $2x^2 = 1$\\[2pt]
+Max.: $x = y = \frac{\sqrt 2}{2}$, $z = \sqrt 2$\\
+Min.: $x = y = -\frac{\sqrt 2}{2}$, $z = -\sqrt 2$\\
+Hier zählen \textbf{beide} Vorzeichen der Wurzel!
+\end{subbox}
+
+\begin{subbox}{A29: Rechteck mit festem Umfang $U$}
+$A = xy$, $\varphi = 2x + 2y - U = 0$\\
+$y + 2\lambda = 0$, $x + 2\lambda = 0$ $\Rightarrow$ $x = y$
+$\Rightarrow$ $4x = U$\\
+Quadrat $x = y = \frac{U}{4}$, $A_\text{max} = \frac{U^2}{16}$.
+($U = 20$: $5 \times 5$, $A = 25$)
+\end{subbox}
+
+\begin{subbox}{A30: Abstand Ebene -- Ursprung}
+Nächster Punkt der Ebene $2x + 3y + z = 14$. Statt $d$ besser $d^2 = x^2 + y^2 + z^2$:
+$$F = x^2 + y^2 + z^2 + \lambda(2x + 3y + z - 14)$$
+$2x + 2\lambda = 0$, $2y + 3\lambda = 0$, $2z + \lambda = 0$\\
+$\Rightarrow x : y : z = 2 : 3 : 1$ (= Normalenvektor!)\\
+$x = 2z$, $y = 3z$ in NB: $14z = 14$ $\Rightarrow$ $z = 1$
+$$P = (2, 3, 1), \quad d_\text{min} = \sqrt{14} \approx 3.742$$
+Probe (HNF): $d = \frac{14}{\sqrt{4 + 9 + 1}} = \sqrt{14}$
+\end{subbox}
+
+\begin{subbox}{Balken nochmals, mit Lagrange}
+$F = \frac{1}{6}bh^2 + \lambda(b^2 + h^2 - 4R^2)$\\
+$F_h = \frac{1}{3}bh + 2\lambda h = 0$ $\Rightarrow$ $\lambda = -\frac{b}{6}$
+($h \neq 0$)\\
+$F_b = \frac{1}{6}h^2 + 2\lambda b = 0$ $\Rightarrow$ $h^2 = 2b^2$\\
+NB: $3b^2 = 4R^2$ $\Rightarrow$ $b = \frac{2}{3}\sqrt 3\,R$ wie oben.
+\end{subbox}
+
+\begin{subbox}{Optimale Beleuchtung (Lambert)}
+Lampe in Höhe $h$, Punkt im festen Horizontalabstand $a$, Distanz $r$:
+$B = \frac{I_0 \cos\alpha}{r^2}$ maximal, NB
+$\varphi = r\sin\alpha - a = 0$.
+\begin{align*}
+F_\alpha = 0 &\ \Rightarrow\ \lambda = \tfrac{I_0 \sin\alpha}{r^3 \cos\alpha}\\
+F_r = 0 &\ \Rightarrow\ \lambda = \tfrac{2 I_0 \cos\alpha}{r^3 \sin\alpha}
+\end{align*}
+$\Rightarrow \tan^2\alpha = 2$, $\alpha = \arctan\sqrt 2 \approx 54.74^\circ$\\
+$r \approx 1.225a$, $h \approx 0.707a$,
+$B_\text{max} \approx 0.385\,\frac{I_0}{a^2}$
+\end{subbox}
+
+\subsection{Vorgehen \& Zusammenfassung}
+
+\begin{subbox}{Denkprozess: Textaufgabe}
+\begin{enumerate}
+    \item Skizze, Variablen benennen, gültigen Bereich notieren.
+    \item \textbf{Zielfunktion}: was soll max./min.\ werden?
+    \item \textbf{Nebenbedingung}: was ist fest vorgegeben? (Pythagoras,
+          Strahlensatz, Umfang, Volumen). Als $\varphi = 0$ schreiben.
+    \item Keine NB $\to$ $\nabla f = \vec 0$ + Hesse. Leicht auflösbar
+          $\to$ einsetzen. Sonst $\to$ Lagrange.
+    \item Lagrange: $F_x = 0$, $F_y = 0$ nach $\lambda$ auflösen,
+          gleichsetzen, Beziehung $x \leftrightarrow y$ in die NB.
+    \item Unzulässige Lösungen streichen, Art und Rand prüfen.
+    \item \textbf{Antwort}: Stelle \emph{und} Extremwert angeben.
+\end{enumerate}
+\end{subbox}
+
+\begin{subbox}{Häufige Fehler \& Tipps}
+\begin{itemize}
+    \item $\varphi$ in Nullform: $x^2 + y^2 = 1$ wird $x^2 + y^2 - 1$.
+    \item $F_\lambda = 0$ ist die NB selbst; nicht vergessen!
+    \item Den $\Delta$-Test \textbf{nicht} auf $F$ anwenden: A29 hat
+          $F_{xx}F_{yy} - F_{xy}^2 = -1 < 0$ und doch ein Max.
+    \item Auflösen nach $\lambda$ teilt durch $x$ bzw.\ $y$: Fall $= 0$
+          separat prüfen.
+    \item Vorzeichen von $\lambda$ ist Konvention ($f + \lambda\varphi$
+          bei Papula, anderswo $f - \lambda\varphi$): gleiche Punkte.
+    \item Geometrie: negative Längen streichen. Reine Funktion: alle
+          Lösungen behalten.
+    \item Rechteck: $A = 4xy$ (Ecke, Mittelpunkt $= 0$) vs.\ $A = xy$
+          (Seiten).
+    \item Grosse Systeme: Newton auf $\nabla F = \vec 0$ in
+          $(x, y, \lambda)$.
+\end{itemize}
+\end{subbox}
+
+\begin{subbox}{Zusammenfassung}
+\begin{itemize}
+    \item 1 Variable: $f' = 0$, $f''$, \textbf{Randwerte}
+    \item frei: $\nabla f = \vec 0$, $\Delta$-Test
+    \item mit NB: einsetzen oder $F = f + \lambda\varphi$,
+          $F_x = F_y = F_\lambda = 0$
+    \item geometrisch: $\nabla f \parallel \nabla\varphi$
+    \item Lagrange nur notwendig: Art separat prüfen
+    \item Papula Bd.\ 1, IV.3.5; Bd.\ 2, III.2.5.4; Formelsammlung
+          IX.2.5.3
+\end{itemize}
+\end{subbox}
+
+% ============================================================================
 % TIPS FOR AVOIDING OVERFULL BOXES
 % ============================================================================
 %
